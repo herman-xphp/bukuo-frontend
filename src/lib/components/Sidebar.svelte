@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/stores';
     import { user } from '$lib/stores/auth';
-	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon } from 'lucide-svelte';
+	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart } from 'lucide-svelte';
+
 	import { cn } from '$lib/utils';
 </script>
 
@@ -97,6 +98,62 @@
 			<span>Balance Sheet</span>
 		</a>
 
+	<div class="px-3 py-2 text-xs font-semibold uppercase text-muted-foreground mt-4">
+			Modules
+		</div>
+
+		<a
+			href="/contacts"
+			class={cn(
+				'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+				$page.url.pathname.startsWith('/contacts')
+					? 'bg-primary text-primary-foreground shadow-sm'
+					: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+			)}
+		>
+			<UsersIcon size={18} />
+			<span>Contacts</span>
+		</a>
+
+		<a
+			href="/products"
+			class={cn(
+				'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+				$page.url.pathname.startsWith('/products')
+					? 'bg-primary text-primary-foreground shadow-sm'
+					: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+			)}
+		>
+			<Package size={18} />
+			<span>Products</span>
+		</a>
+
+		<a
+			href="/inventory"
+			class={cn(
+				'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+				$page.url.pathname.startsWith('/inventory')
+					? 'bg-primary text-primary-foreground shadow-sm'
+					: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+			)}
+		>
+			<Warehouse size={18} />
+			<span>Inventory</span>
+		</a>
+
+		<a
+			href="/sales"
+			class={cn(
+				'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+				$page.url.pathname.startsWith('/sales')
+					? 'bg-primary text-primary-foreground shadow-sm'
+					: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+			)}
+		>
+			<ShoppingCart size={18} />
+			<span>Sales</span>
+		</a>
+
 		<div class="px-3 py-2 text-xs font-semibold uppercase text-muted-foreground mt-4">
 			Accounting
 		</div>
@@ -145,6 +202,7 @@
 				<span>Users</span>
 			</a>
 		{/if}
+
 	</nav>
 
 	<div class="text-muted-foreground mt-auto px-2 py-4 text-xs">
