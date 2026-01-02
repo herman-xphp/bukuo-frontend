@@ -9,8 +9,9 @@
     import { Badge } from '$lib/components/ui/badge';
     import { Loader2, Plus, Pencil, Trash2, Search, Filter } from 'lucide-svelte';
     import { slide } from 'svelte/transition';
+    import type { Contact } from '$lib/types';
 
-    let contacts: any[] = $state([]);
+    let contacts: Contact[] = $state([]);
     let loading = $state(true);
     let error = $state('');
     let showModal = $state(false);
@@ -18,8 +19,7 @@
     let searchQuery = $state('');
     let filterType = $state('ALL'); // ALL, CUSTOMER, SUPPLIER
 
-    let formData = $state({
-        id: '',
+    let formData: Partial<Contact> = $state({
         name: '',
         type: 'CUSTOMER',
         email: '',
@@ -47,7 +47,8 @@
         saving = true;
         try {
             if (isEditing) {
-                await contactsService.update(formData.id, formData);
+                await contactsService.update(formData.id!, formData);
+
             } else {
                 await contactsService.create(formData);
             }
@@ -81,6 +82,7 @@
         formData = { id: '', name: '', type: 'CUSTOMER', email: '', phone: '', address: '' };
         isEditing = false;
     }
+
 
     const filteredContacts = $derived(contacts.filter(c => {
         const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
