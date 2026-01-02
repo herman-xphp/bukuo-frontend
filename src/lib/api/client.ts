@@ -37,6 +37,7 @@ export async function client<T = unknown>(endpoint: string, options: FetchOption
 	});
 
 	if (response.status === 401 && requiresAuth && browser) {
+		// Only redirect if we are in the browser
 		token.set(null);
 		const { goto: navigate } = await import('$app/navigation');
 		await navigate('/login');
