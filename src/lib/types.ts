@@ -98,8 +98,86 @@ export interface ClosingPreview {
     net_income: number;
 }
 
+export interface Contact {
+    id: string;
+    company_id: string;
+    name: string;
+    type: 'CUSTOMER' | 'SUPPLIER';
+    email?: string;
+    phone?: string;
+    address?: string;
+    created_at?: string;
+}
+
+export interface Unit {
+    id: string;
+    name: string;
+    symbol: string;
+}
+
+export interface Category {
+    id: string;
+    name: string;
+}
+
+export interface Product {
+    id: string;
+    sku: string;
+    name: string;
+    description?: string;
+    price: number;
+    cost: number;
+    unit_id?: string;
+    category_id?: string;
+    unit?: Unit;
+    category?: Category;
+}
+
+export interface Warehouse {
+    id: string;
+    name: string;
+    location?: string;
+    is_default: boolean;
+}
+
+export interface Currency {
+    id: string;
+    code: string;
+    symbol: string;
+    is_base: boolean;
+    exchange_rate?: number;
+}
+
+export interface ExchangeRate {
+    id: string;
+    from_currency_code: string;
+    to_currency_code: string;
+    rate: number;
+}
+
+export interface InventoryItem {
+    product_id: string;
+    product_name: string;
+    sku: string;
+    warehouse_id: string;
+    warehouse_name: string;
+    quantity: number;
+}
+
+export interface Invoice {
+    id: string;
+    invoice_number: string;
+    date: string;
+    due_date: string;
+    customer_id: string;
+    customer_name: string;
+    total_amount: number;
+    status: 'DRAFT' | 'PENDING' | 'PAID' | 'PARTIAL' | 'OVERDUE' | 'CANCELLED';
+}
+
 export interface ApiResponse<T> {
     data: T;
     message?: string;
     error?: string;
 }
+
