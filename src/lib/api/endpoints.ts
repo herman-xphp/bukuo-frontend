@@ -49,7 +49,73 @@ export const ENDPOINTS = {
 		LIST: '/api/users',
 		CREATE: '/api/users',
 		DELETE: (id: string) => `/api/users/${id}`
+	},
+	CONTACTS: {
+		LIST: '/api/contacts',
+		CREATE: '/api/contacts',
+		GET: (id: string) => `/api/contacts/${id}`,
+		UPDATE: (id: string) => `/api/contacts/${id}`,
+		DELETE: (id: string) => `/api/contacts/${id}`
+	},
+	UNITS: {
+		LIST: '/api/units',
+		CREATE: '/api/units',
+		GET: (id: string) => `/api/units/${id}`,
+		DELETE: (id: string) => `/api/units/${id}`
+	},
+	CATEGORIES: {
+		LIST: '/api/product-categories',
+		CREATE: '/api/product-categories',
+		GET: (id: string) => `/api/product-categories/${id}`,
+		UPDATE: (id: string) => `/api/product-categories/${id}`,
+		DELETE: (id: string) => `/api/product-categories/${id}`
+	},
+	PRODUCTS: {
+		LIST: '/api/products',
+		CREATE: '/api/products',
+		GET: (id: string) => `/api/products/${id}`,
+		UPDATE: (id: string) => `/api/products/${id}`,
+		DELETE: (id: string) => `/api/products/${id}`
+	},
+	CURRENCIES: {
+		LIST: '/api/currencies',
+		CREATE: '/api/currencies',
+		GET: (id: string) => `/api/currencies/${id}`,
+		GET_BASE: '/api/currencies/base',
+		UPDATE: (id: string) => `/api/currencies/${id}`,
+		DELETE: (id: string) => `/api/currencies/${id}`,
+		SET_BASE: (id: string) => `/api/currencies/${id}/set-base`,
+		CREATE_PRESET: '/api/currencies/preset'
+	},
+	EXCHANGE_RATES: {
+		LIST: '/api/exchange-rates',
+		CREATE: '/api/exchange-rates',
+		GET: (id: string) => `/api/exchange-rates/${id}`,
+		UPDATE: (id: string) => `/api/exchange-rates/${id}`,
+		DELETE: (id: string) => `/api/exchange-rates/${id}`,
+		CONVERT: '/api/exchange-rates/convert'
+	},
+	WAREHOUSES: {
+		LIST: '/api/warehouses',
+		CREATE: '/api/warehouses',
+		GET: (id: string) => `/api/warehouses/${id}`,
+		UPDATE: (id: string) => `/api/warehouses/${id}`,
+		DELETE: (id: string) => `/api/warehouses/${id}`,
+		SET_DEFAULT: (id: string) => `/api/warehouses/${id}/set-default`
+	},
+	INVENTORY: {
+		STOCK: '/api/inventory/stock',
+		TRANSACTIONS: '/api/inventory/transactions',
+		STOCK_IN: '/api/inventory/stock-in',
+		STOCK_OUT: '/api/inventory/stock-out'
+	},
+	SALES: {
+		INVOICES: '/api/sales/invoices',
+		ORDERS: '/api/sales/orders',
+		QUOTATIONS: '/api/sales/quotations',
+		CREATE_INVOICE: '/api/sales/invoices'
 	}
+
 };
 
 

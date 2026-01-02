@@ -1,11 +1,18 @@
 export interface Account {
     id?: string; // Optional for creation, required for response
+    company_id?: string;
     code: string;
     name: string;
     type: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE';
     is_postable: boolean;
-    balance?: number; // Often returned in listing
+    is_active?: boolean;
+    balance?: number; // Often returned in listing or DTO
+    description?: string;
+    parent_id?: string;
+    created_at?: string;
+    updated_at?: string;
 }
+
 
 export interface JournalLine {
     id?: string;
@@ -20,19 +27,22 @@ export interface Journal {
     description: string;
     entry_date: string; // ISO Date string
     lines: JournalLine[];
-    status?: 'DRAFT' | 'PENDING' | 'APPROVED' | 'POSTED';
+    status?: 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'POSTED' | 'REJECTED' | 'REVERSED';
     entry_number?: string;
     total_debit?: number;
     total_credit?: number;
+    reject_reason?: string;
 }
+
 
 export interface Period {
     id?: string;
     name: string;
     start_date: string; // ISO Date string
     end_date: string;   // ISO Date string
-    status?: 'OPEN' | 'CLOSED';
+    status?: 'OPEN' | 'CLOSED' | 'LOCKED';
 }
+
 
 export interface ClosingData {
     period_id: string;
