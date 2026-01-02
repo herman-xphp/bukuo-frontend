@@ -1,0 +1,14 @@
+<script lang="ts">
+	import { cn } from '$lib/utils';
+	let className: string | undefined | null = undefined;
+	export { className as class };
+</script>
+
+<tr
+	class={cn(
+		'hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors',
+		className
+	)}
+>
+	<slot />
+</tr>
