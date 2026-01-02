@@ -9,12 +9,15 @@ import type {
     Warehouse, 
     Currency,
     InventoryItem,
-    Invoice
+    InventoryTransaction,
+    Invoice,
+    SalesOrder,
+    SalesQuotation
 } from '$lib/types';
 
 export const inventoryService = {
     listStock: async () => client<ApiResponse<InventoryItem[]>>(ENDPOINTS.INVENTORY.STOCK),
-    listTransactions: async () => client<ApiResponse<any[]>>(ENDPOINTS.INVENTORY.TRANSACTIONS), // Keep any for transaction list if type not defined yet
+    listTransactions: async () => client<ApiResponse<InventoryTransaction[]>>(ENDPOINTS.INVENTORY.TRANSACTIONS),
     stockIn: async (data: { product_id: string; warehouse_id: string; quantity: number; notes?: string }) => 
         client(ENDPOINTS.INVENTORY.STOCK_IN, { method: 'POST', body: JSON.stringify(data) }),
     stockOut: async (data: { product_id: string; warehouse_id: string; quantity: number; notes?: string }) => 
@@ -23,8 +26,8 @@ export const inventoryService = {
 
 export const salesService = {
     listInvoices: async () => client<ApiResponse<Invoice[]>>(ENDPOINTS.SALES.INVOICES),
-    listOrders: async () => client<ApiResponse<any[]>>(ENDPOINTS.SALES.ORDERS),
-    listQuotations: async () => client<ApiResponse<any[]>>(ENDPOINTS.SALES.QUOTATIONS),
+    listOrders: async () => client<ApiResponse<SalesOrder[]>>(ENDPOINTS.SALES.ORDERS),
+    listQuotations: async () => client<ApiResponse<SalesQuotation[]>>(ENDPOINTS.SALES.QUOTATIONS),
     createInvoice: async (data: Partial<Invoice>) => client(ENDPOINTS.SALES.CREATE_INVOICE, { method: 'POST', body: JSON.stringify(data) })
 };
 

@@ -164,6 +164,40 @@ export interface InventoryItem {
     quantity: number;
 }
 
+export interface InventoryTransaction {
+    id: string;
+    product_id: string;
+    product_name: string;
+    warehouse_id: string;
+    warehouse_name: string;
+    type: 'IN' | 'OUT' | 'ADJUSTMENT' | 'TRANSFER';
+    quantity: number;
+    reference_number?: string;
+    created_at: string;
+    notes?: string;
+}
+
+export interface SalesOrder {
+    id: string;
+    order_number: string;
+    customer_id: string;
+    customer_name: string;
+    order_date: string;
+    status: 'DRAFT' | 'CONFIRMED' | 'SHIPPED' | 'CANCELLED';
+    total_amount: number;
+}
+
+export interface SalesQuotation {
+    id: string;
+    quotation_number: string;
+    customer_id: string;
+    customer_name: string;
+    quotation_date: string;
+    valid_until: string;
+    status: 'DRAFT' | 'SENT' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
+    total_amount: number;
+}
+
 export interface Invoice {
     id: string;
     invoice_number: string;
@@ -174,6 +208,7 @@ export interface Invoice {
     total_amount: number;
     status: 'DRAFT' | 'PENDING' | 'PAID' | 'PARTIAL' | 'OVERDUE' | 'CANCELLED';
 }
+
 
 export interface ApiResponse<T> {
     data: T;
