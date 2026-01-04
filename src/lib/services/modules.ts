@@ -12,7 +12,9 @@ import type {
     InventoryTransaction,
     Invoice,
     SalesOrder,
-    SalesQuotation
+    SalesQuotation,
+    CreateInvoiceRequest,
+    ListParams
 } from '$lib/types';
 
 export const inventoryService = {
@@ -28,14 +30,14 @@ export const salesService = {
     listInvoices: async () => client<ApiResponse<Invoice[]>>(ENDPOINTS.SALES.INVOICES),
     listOrders: async () => client<ApiResponse<SalesOrder[]>>(ENDPOINTS.SALES.ORDERS),
     listQuotations: async () => client<ApiResponse<SalesQuotation[]>>(ENDPOINTS.SALES.QUOTATIONS),
-    createInvoice: async (data: any) => client(ENDPOINTS.SALES.CREATE_INVOICE, { method: 'POST', body: JSON.stringify(data) }),
+    createInvoice: async (data: CreateInvoiceRequest) => client(ENDPOINTS.SALES.CREATE_INVOICE, { method: 'POST', body: JSON.stringify(data) }),
     getInvoice: async (id: string) => client<ApiResponse<Invoice>>(ENDPOINTS.SALES.GET_INVOICE(id)),
     voidInvoice: async (id: string) => client(ENDPOINTS.SALES.VOID_INVOICE(id), { method: 'POST' })
 };
 
 export const contactsService = {
-    list: async (params?: Record<string, any>) => {
-        const query = params ? '?' + new URLSearchParams(params).toString() : '';
+    list: async (params?: ListParams) => {
+        const query = params ? '?' + new URLSearchParams(params as Record<string, string>).toString() : '';
         return client<ApiResponse<Contact[]>>(ENDPOINTS.CONTACTS.LIST + query);
     },
     create: async (data: Partial<Contact>) => client(ENDPOINTS.CONTACTS.CREATE, { method: 'POST', body: JSON.stringify(data) }),
@@ -44,8 +46,8 @@ export const contactsService = {
 };
 
 export const productsService = {
-    list: async (params?: Record<string, any>) => {
-        const query = params ? '?' + new URLSearchParams(params).toString() : '';
+    list: async (params?: ListParams) => {
+        const query = params ? '?' + new URLSearchParams(params as Record<string, string>).toString() : '';
         return client<ApiResponse<Product[]>>(ENDPOINTS.PRODUCTS.LIST + query);
     },
     create: async (data: Partial<Product>) => client(ENDPOINTS.PRODUCTS.CREATE, { method: 'POST', body: JSON.stringify(data) }),

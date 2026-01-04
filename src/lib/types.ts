@@ -230,3 +230,42 @@ export interface ApiResponse<T> {
     error?: string;
 }
 
+// DTOs for Creation
+export interface CreateInvoiceItem {
+    product_id: string;
+    quantity: number;
+    price: number;
+}
+
+export interface CreateInvoiceRequest {
+    customer_id: string;
+    invoice_date: string;
+    due_date: string;
+    items: CreateInvoiceItem[];
+    notes?: string;
+    reference_no?: string;
+}
+
+export interface CreatePurchaseOrderItem {
+    product_id: string;
+    quantity: number;
+    unit_price: number;
+}
+
+export interface CreatePurchaseOrderRequest {
+    supplier_id: string;
+    order_date: string;
+    items: CreatePurchaseOrderItem[];
+    notes?: string;
+}
+
+export interface CreatePurchaseInvoiceRequest {
+    supplier_id: string;
+    invoice_date: string;
+    due_date: string;
+    items: CreatePurchaseOrderItem[];
+    notes?: string;
+    reference_no?: string;
+}
+
+export type ListParams = Record<string, string | number | boolean | undefined>;
