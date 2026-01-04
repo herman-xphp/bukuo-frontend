@@ -146,5 +146,14 @@ export const ENDPOINTS = {
 		RANGE: '/api/audit/range',
 		SUMMARY: '/api/audit/summary'
 	},
+	PAYROLL: {
+		EMPLOYEES: '/api/payroll/employees',
+		GET_EMPLOYEE: (id: string) => `/api/payroll/employees/${id}`,
+		CREATE_EMPLOYEE: '/api/payroll/employees',
+		PAY_RUNS: '/api/payroll/runs',
+		GET_PAY_RUN: (id: string) => `/api/payroll/runs/${id}`,
+		CREATE_PAY_RUN: '/api/payroll/runs',
+		APPROVE_PAY_RUN: (id: string) => `/api/payroll/runs/${id}/approve`
+	},
 	UPLOAD: '/api/upload'
 };
