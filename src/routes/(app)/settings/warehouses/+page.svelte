@@ -7,6 +7,8 @@
     import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '$lib/components/ui/card';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
     import { Badge } from '$lib/components/ui/badge';
+    import { toast } from 'svelte-sonner';
+    import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
     import { Loader2, Plus, Trash2, Home } from 'lucide-svelte';
     import { slide } from 'svelte/transition';
 
@@ -15,6 +17,11 @@
     let showModal = $state(false);
     let saving = $state(false);
     let formData = $state({ name: '', location: '', is_default: false });
+
+    // Delete state
+    let showDeleteModal = $state(false);
+    let deleteTargetId = $state('');
+    let deleting = $state(false);
 
     onMount(loadWarehouses);
 
@@ -36,21 +43,32 @@
             await commonService.warehouses.create(formData);
             showModal = false;
             formData = { name: '', location: '', is_default: false };
+            toast.success('Warehouse created successfully');
             await loadWarehouses();
         } catch (err: any) {
-             alert(err.message || 'Create failed');
+             toast.error(err.message || 'Create failed');
         } finally {
             saving = false;
         }
     }
 
-    async function handleDelete(id: string) {
-        if (!confirm('Are you sure?')) return;
+    function requestDelete(id: string) {
+        deleteTargetId = id;
+        showDeleteModal = true;
+    }
+
+    async function confirmDelete() {
+        if (!deleteTargetId) return;
+        deleting = true;
         try {
-            await commonService.warehouses.delete(id);
+            await commonService.warehouses.delete(deleteTargetId);
+            toast.success('Warehouse deleted successfully');
             await loadWarehouses();
+            showDeleteModal = false;
         } catch (err: any) {
-             alert(err.message || 'Delete failed');
+             toast.error(err.message || 'Delete failed');
+        } finally {
+            deleting = false;
         }
     }
 </script>
@@ -106,7 +124,7 @@
                                     {/if}
                                 </TableCell>
                                 <TableCell class="text-right">
-                                    <Button variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" onclick={() => handleDelete(wh.id)}>
+                                    <Button variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" onclick={() => requestDelete(wh.id)}>
                                         <Trash2 size={16} />
                                     </Button>
                                 </TableCell>
@@ -156,3 +174,13 @@
         </Card>
     </div>
 {/if}
+
+<ConfirmationModal 
+    bind:open={showDeleteModal}
+    title="Delete Warehouse"
+    description="Are you sure you want to delete this warehouse? This action cannot be undone."
+    confirmText="Delete"
+    variant="destructive"
+    loading={deleting}
+    onConfirm={confirmDelete}
+/>

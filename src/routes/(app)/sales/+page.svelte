@@ -6,11 +6,19 @@
     import { Card, CardContent } from '$lib/components/ui/card';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
     import { Badge } from '$lib/components/ui/badge';
-    import { Loader2, Plus, Search, FileText } from 'lucide-svelte';
+    import { Loader2, Plus, Search, FileText, Printer, Share2, Trash2 } from 'lucide-svelte';
+    import { printReceipt, generateWhatsAppLink } from '$lib/utils/receipt'; // Import shared utils
+    import { toast } from 'svelte-sonner';
+    import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
 
     let invoices: any[] = $state([]);
     let loading = $state(true);
     let searchQuery = $state('');
+    
+    // Void Modal State
+    let showVoidModal = $state(false);
+    let voidTarget: any = $state(null);
+    let voiding = $state(false);
 
     onMount(loadInvoices);
 
@@ -21,14 +29,15 @@
             invoices = res.data || [];
         } catch (err: any) {
             console.error(err);
+            toast.error('Failed to load invoices');
         } finally {
             loading = false;
         }
     }
 
     const filteredInvoices = $derived(invoices.filter(inv => 
-        inv.invoice_number?.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        inv.customer_name?.toLowerCase().includes(searchQuery.toLowerCase())
+        inv.invoice_no?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        inv.customer?.name?.toLowerCase().includes(searchQuery.toLowerCase())
     ));
 
     const currencyFormatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' });
@@ -40,7 +49,62 @@
             case 'PARTIAL': return 'secondary';
             case 'DRAFT': return 'outline';
             case 'OVERDUE': return 'destructive';
+            case 'COMPLETED': return 'default'; // Treat COMPLETED as PAID (primary color)
+            case 'CANCELLED': return 'destructive';
             default: return 'outline';
+        }
+    }
+
+    function formatDate(dateStr: string) {
+        if (!dateStr) return '-';
+        try {
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return 'Invalid Date';
+            return dateFormatter.format(d);
+        } catch (e) {
+            return 'Error';
+        }
+    }
+
+    async function handlePrintAction(simpleInvoice: any) {
+        if (!simpleInvoice || !simpleInvoice.id) return;
+        loading = true;
+        try {
+            const res: any = await salesService.getInvoice(simpleInvoice.id);
+            const invoice = res.data || simpleInvoice;
+            printReceipt(invoice);
+        } catch (e) {
+            console.error(e);
+            toast.error('Failed to load invoice details');
+        } finally {
+            loading = false;
+        }
+    }
+
+    function handleShare(invoice: any) {
+        const url = generateWhatsAppLink(invoice);
+        window.open(url, '_blank');
+    }
+
+    function requestVoid(invoice: any) {
+        voidTarget = invoice;
+        showVoidModal = true;
+    }
+
+    async function confirmVoid() {
+        if (!voidTarget) return;
+        
+        voiding = true;
+        try {
+            await salesService.voidInvoice(voidTarget.id);
+            toast.success(`Invoice ${voidTarget.invoice_no} voided`);
+            await loadInvoices();
+            showVoidModal = false;
+        } catch (e: any) {
+            console.error(e);
+            toast.error(e.message || 'Failed to void invoice');
+        } finally {
+            voiding = false;
         }
     }
 </script>
@@ -71,7 +135,7 @@
                         <TableHead>Customer</TableHead>
                         <TableHead class="text-right">Amount</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead></TableHead>
+                        <TableHead class="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -90,17 +154,29 @@
                     {:else}
                         {#each filteredInvoices as invoice}
                             <TableRow>
-                                <TableCell class="font-mono font-medium">{invoice.invoice_number}</TableCell>
-                                <TableCell class="text-muted-foreground">{dateFormatter.format(new Date(invoice.date))}</TableCell>
-                                <TableCell>{invoice.customer_name}</TableCell>
-                                <TableCell class="text-right font-mono">{currencyFormatter.format(invoice.total_amount)}</TableCell>
+                                <TableCell class="font-mono font-medium">{invoice.invoice_no}</TableCell>
+                                <TableCell class="text-muted-foreground">{formatDate(invoice.created_at || invoice.invoice_date)}</TableCell>
+                                <TableCell>{invoice.customer?.name || 'Walk-in'}</TableCell>
+                                <TableCell class="text-right font-mono">{currencyFormatter.format(invoice.total)}</TableCell>
                                 <TableCell>
                                     <Badge variant={getStatusVariant(invoice.status)}>
                                         {invoice.status}
                                     </Badge>
                                 </TableCell>
-                                <TableCell>
-                                    <Button variant="ghost" size="sm">View</Button>
+                                <TableCell class="text-right">
+                                    <div class="flex justify-end gap-1">
+                                        {#if invoice.status !== 'CANCELLED'}
+                                            <Button variant="ghost" size="icon" class="h-8 w-8 text-destructive hover:text-destructive" onclick={() => requestVoid(invoice)} title="Void Invoice">
+                                                <Trash2 size={16} />
+                                            </Button>
+                                        {/if}
+                                        <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handleShare(invoice)} title="Share via WhatsApp">
+                                            <Share2 size={16} />
+                                        </Button>
+                                        <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handlePrintAction(invoice)} title="Print Receipt">
+                                            <Printer size={16} />
+                                        </Button>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         {/each}
@@ -109,4 +185,14 @@
             </Table>
         </CardContent>
     </Card>
+
+    <ConfirmationModal 
+        bind:open={showVoidModal}
+        title="Void Invoice"
+        description={`Are you sure you want to void invoice ${voidTarget?.invoice_no}? This will cancel the transaction and reverse stock movements. This action cannot be undone.`}
+        confirmText="Void Invoice"
+        variant="destructive"
+        loading={voiding}
+        onConfirm={confirmVoid}
+    />
 </div>

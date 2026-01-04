@@ -10,11 +10,14 @@
 	onMount(() => {
 		if (!$token) {
 			goto('/login');
+			return;
 		}
 	});
 </script>
 
 {#if $token}
+
+
 	<div class="bg-muted/10 min-h-screen">
 		<Sidebar />
 		<div class="flex min-h-screen flex-col pl-[250px]">

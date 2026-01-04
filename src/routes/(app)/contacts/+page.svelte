@@ -9,6 +9,8 @@
     import { Badge } from '$lib/components/ui/badge';
     import { Loader2, Plus, Pencil, Trash2, Search, Filter } from 'lucide-svelte';
     import { slide } from 'svelte/transition';
+    import { toast } from 'svelte-sonner';
+    import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
     import type { Contact } from '$lib/types';
 
     let contacts: Contact[] = $state([]);
@@ -28,6 +30,11 @@
     });
 
     let isEditing = $state(false);
+    
+    // Delete state
+    let showDeleteModal = $state(false);
+    let deleteTargetId = $state('');
+    let deleting = $state(false);
 
     onMount(loadContacts);
 
@@ -35,9 +42,21 @@
         loading = true;
         try {
             const res = await contactsService.list();
-            contacts = res.data || [];
+            // Handle Paginated Response
+            if (res && res.data) {
+                if (Array.isArray(res.data)) {
+                    contacts = res.data;
+                } else if (Array.isArray((res.data as any).items)) {
+                    contacts = (res.data as any).items;
+                } else {
+                    contacts = [];
+                }
+            } else {
+                contacts = [];
+            }
         } catch (err: any) {
             error = err.message || 'Failed to load contacts';
+            contacts = [];
         } finally {
             loading = false;
         }
@@ -49,26 +68,36 @@
             if (isEditing) {
                 await contactsService.update(formData.id!, formData);
 
-            } else {
                 await contactsService.create(formData);
+                toast.success('Contact created successfully');
             }
             showModal = false;
             resetForm();
             await loadContacts();
         } catch (err: any) {
-             alert(err.message || 'Operation failed');
+             toast.error(err.message || 'Operation failed');
         } finally {
             saving = false;
         }
     }
 
-    async function handleDelete(id: string) {
-        if (!confirm('Are you sure?')) return;
+    function requestDelete(id: string) {
+        deleteTargetId = id;
+        showDeleteModal = true;
+    }
+
+    async function confirmDelete() {
+        if (!deleteTargetId) return;
+        deleting = true;
         try {
-            await contactsService.delete(id);
+            await contactsService.delete(deleteTargetId);
+            toast.success('Contact deleted successfully');
             await loadContacts();
+            showDeleteModal = false;
         } catch (err: any) {
-             alert(err.message || 'Delete failed');
+             toast.error(err.message || 'Delete failed');
+        } finally {
+            deleting = false;
         }
     }
 
@@ -156,7 +185,7 @@
                                         <Button variant="ghost" size="icon" onclick={() => openEdit(contact)}>
                                             <Pencil size={16} />
                                         </Button>
-                                        <Button variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" onclick={() => handleDelete(contact.id)}>
+                                        <Button variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" onclick={() => requestDelete(contact.id)}>
                                             <Trash2 size={16} />
                                         </Button>
                                     </div>
@@ -219,3 +248,13 @@
         </Card>
     </div>
 {/if}
+
+<ConfirmationModal 
+    bind:open={showDeleteModal}
+    title="Delete Contact"
+    description="Are you sure you want to delete this contact? This action cannot be undone."
+    confirmText="Delete"
+    variant="destructive"
+    loading={deleting}
+    onConfirm={confirmDelete}
+/>

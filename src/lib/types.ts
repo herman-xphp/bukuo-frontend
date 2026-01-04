@@ -61,12 +61,13 @@ export interface RegisterData {
     password: string;
 }
 
-export type UserRole = 'OWNER' | 'ADMIN' | 'ACCOUNTANT' | 'VIEWER';
+export type UserRole = 'OWNER' | 'ADMIN' | 'ACCOUNTANT' | 'VIEWER' | 'CASHIER';
 
 export interface User {
     id: string;
     name: string;
     email: string;
+    profile_picture?: string;
     role: UserRole;
     is_active: boolean;
     company_name?: string;
@@ -79,6 +80,7 @@ export interface CreateUserData {
     email: string;
     password: string;
     role: UserRole;
+    profile_picture?: string;
 }
 
 export interface PaginatedResponse<T> {
@@ -122,13 +124,25 @@ export interface Category {
 
 export interface Product {
     id: string;
-    sku: string;
+    company_id: string;
+    code: string; // Backend: code, Frontend was: sku
     name: string;
-    description?: string;
-    price: number;
-    cost: number;
-    unit_id?: string;
+    type: 'GOODS' | 'SERVICE';
     category_id?: string;
+    unit_id: string;
+    description?: string;
+    image_url?: string;
+    sales_price: string; // Backend sends string for Decimal
+    purchase_price: string; // Backend sends string for Decimal
+    sales_account_id: string;
+    purchase_account_id: string;
+    inventory_account_id?: string;
+    is_active: boolean;
+    min_stock: string; // Backend sends string
+    created_at: string;
+    updated_at: string;
+    
+    // Relations (Populated if joined)
     unit?: Unit;
     category?: Category;
 }
@@ -158,7 +172,7 @@ export interface ExchangeRate {
 export interface InventoryItem {
     product_id: string;
     product_name: string;
-    sku: string;
+    code: string;
     warehouse_id: string;
     warehouse_name: string;
     quantity: number;

@@ -7,37 +7,67 @@ export interface CartItem {
 }
 
 function createPosStore() {
-    const { subscribe, update, set } = writable<CartItem[]>([]);
+    // Store content: Items, Tax% (default 0), Discount% (default 0)
+    const { subscribe, update, set } = writable<{ items: CartItem[], taxPercentage: number, discountPercentage: number }>({
+        items: [],
+        taxPercentage: 0,
+        discountPercentage: 0
+    });
 
     return {
         subscribe,
-        addToCart: (product: Product) => update(items => {
-            const existing = items.find(i => i.product.id === product.id);
+        addToCart: (product: Product) => update(state => {
+            const existing = state.items.find(i => i.product.id === product.id);
             if (existing) {
-                return items.map(i => i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i);
+                return { 
+                    ...state, 
+                    items: state.items.map(i => i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i) 
+                };
             }
-            return [...items, { product, quantity: 1 }];
+            return { ...state, items: [...state.items, { product, quantity: 1 }] };
         }),
-        removeFromCart: (productId: string) => update(items => items.filter(i => i.product.id !== productId)),
-        updateQuantity: (productId: string, quantity: number) => update(items => {
-            if (quantity <= 0) return items.filter(i => i.product.id !== productId);
-            return items.map(i => i.product.id === productId ? { ...i, quantity } : i);
+        removeFromCart: (productId: string) => update(state => ({
+            ...state,
+            items: state.items.filter(i => i.product.id !== productId)
+        })),
+        updateQuantity: (productId: string, quantity: number) => update(state => {
+            if (quantity <= 0) return { ...state, items: state.items.filter(i => i.product.id !== productId) };
+            return { 
+                ...state, 
+                items: state.items.map(i => i.product.id === productId ? { ...i, quantity } : i) 
+            };
         }),
-        clear: () => set([])
+        setTaxPercentage: (pct: number) => update(state => ({ ...state, taxPercentage: pct })),
+        setDiscountPercentage: (pct: number) => update(state => ({ ...state, discountPercentage: pct })),
+        clear: () => set({ items: [], taxPercentage: 0, discountPercentage: 0 })
     };
 }
 
 export const cart = createPosStore();
 
 export const cartTotals = derived(cart, ($cart) => {
-    const subtotal = $cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
-    const tax = 0; // standard tax logic can be added here
-    const total = subtotal + tax;
+    // 1. Calculate Raw Subtotal (Sum of Item Price * Qty)
+    const rawSubtotal = $cart.items.reduce((sum, item) => sum + (parseFloat(item.product.sales_price) * item.quantity), 0);
+    
+    // 2. Calculate Discount Amount (based on Raw Subtotal)
+    const discountAmount = rawSubtotal * ($cart.discountPercentage / 100);
+    
+    // 3. Calculate Taxable Amount
+    const taxableAmount = rawSubtotal - discountAmount;
+    
+    // 4. Calculate Tax Amount (based on Taxable Amount)
+    const taxAmount = taxableAmount * ($cart.taxPercentage / 100);
+    
+    // 5. Total
+    const total = taxableAmount + taxAmount;
     
     return {
-        subtotal,
-        tax,
+        subtotal: rawSubtotal,
+        discountPercentage: $cart.discountPercentage,
+        discountAmount,
+        taxPercentage: $cart.taxPercentage,
+        taxAmount,
         total,
-        itemCount: $cart.reduce((sum, item) => sum + item.quantity, 0)
+        itemCount: $cart.items.reduce((sum, item) => sum + item.quantity, 0)
     };
 });

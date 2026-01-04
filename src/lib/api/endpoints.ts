@@ -48,7 +48,10 @@ export const ENDPOINTS = {
 	USERS: {
 		LIST: '/api/users',
 		CREATE: '/api/users',
-		DELETE: (id: string) => `/api/users/${id}`
+		GET: (id: string) => `/api/users/${id}`,
+		UPDATE: (id: string) => `/api/users/${id}`,
+		DELETE: (id: string) => `/api/users/${id}`,
+		RESET_PASSWORD: (id: string) => `/api/users/${id}/reset-password`
 	},
 	CONTACTS: {
 		LIST: '/api/contacts',
@@ -111,11 +114,11 @@ export const ENDPOINTS = {
 	},
 	SALES: {
 		INVOICES: '/api/sales/invoices',
+		GET_INVOICE: (id: string) => `/api/sales/invoices/${id}`,
+		VOID_INVOICE: (id: string) => `/api/sales/invoices/${id}/void`,
 		ORDERS: '/api/sales/orders',
 		QUOTATIONS: '/api/sales/quotations',
 		CREATE_INVOICE: '/api/sales/invoices'
-	}
-
+	},
+	UPLOAD: '/api/upload'
 };
-
-

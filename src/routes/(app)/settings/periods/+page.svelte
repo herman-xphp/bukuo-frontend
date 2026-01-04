@@ -20,6 +20,8 @@
 	} from '$lib/components/ui/table';
 	/* Dialog removed */
 	import { Loader2, Plus, Pencil, Trash2 } from 'lucide-svelte';
+    import { toast } from 'svelte-sonner';
+    import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
 
 	let periods: Period[] = $state([]);
 	let loading = $state(true);
@@ -27,7 +29,11 @@
     let createLoading = $state(false);
     let open = $state(false);
     let editOpen = $state(false);
-    let success = $state('');
+
+    // Delete state
+    let showDeleteModal = $state(false);
+    let deleteTargetId = $state('');
+    let deleting = $state(false);
 
     let pageIndex = $state(1);
     let pageSize = $state(10);
@@ -62,7 +68,7 @@
                 total = periods.length;
             }
         } catch (err) {
-            error = (err as Error).message;
+            toast.error((err as Error).message);
         } finally {
             loading = false;
         }
@@ -86,10 +92,10 @@
             open = false;
             newPeriod = { name: '', start_date: '', end_date: '' };
             await loadPeriods();
-            success = 'Period created successfully';
-            setTimeout(() => success = '', 3000);
+            await loadPeriods();
+            toast.success('Period created successfully');
         } catch (err) {
-            alert((err as Error).message || "Failed to create period");
+            toast.error((err as Error).message || "Failed to create period");
         } finally {
             createLoading = false;
         }
@@ -105,24 +111,33 @@
             });
             editOpen = false;
             await loadPeriods();
-            success = 'Period updated successfully';
-            setTimeout(() => success = '', 3000);
+            editOpen = false;
+            await loadPeriods();
+            toast.success('Period updated successfully');
         } catch (err) {
-            alert((err as Error).message || "Failed to update period");
+            toast.error((err as Error).message || "Failed to update period");
         } finally {
             createLoading = false;
         }
     }
 
-    async function handleDelete(id: string) {
-        if (!confirm('Are you sure you want to delete this period? This will fail if there are journals in it.')) return;
+    function requestDelete(id: string) {
+        deleteTargetId = id;
+        showDeleteModal = true;
+    }
+
+    async function confirmDelete() {
+        if (!deleteTargetId) return;
+        deleting = true;
         try {
-            await periodsService.delete(id);
+            await periodsService.delete(deleteTargetId);
+            toast.success('Period deleted successfully');
             await loadPeriods();
-            success = 'Period deleted successfully';
-            setTimeout(() => success = '', 3000);
+            showDeleteModal = false;
         } catch (err) {
-            alert((err as Error).message || "Failed to delete period");
+            toast.error((err as Error).message || "Failed to delete period");
+        } finally {
+            deleting = false;
         }
     }
 
@@ -147,11 +162,7 @@
 			<Plus size={16} /> New Period
 		</Button>
 
-        {#if success}
-            <div class="bg-green-100 text-green-800 p-4 rounded-md mt-4 border border-green-200">
-                {success}
-            </div>
-        {/if}
+
 
         {#if open}
             <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
@@ -266,7 +277,7 @@
                                     <Button variant="ghost" size="icon" onclick={() => openEdit(item)}>
                                         <Pencil size={16} />
                                     </Button>
-                                    <Button variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" onclick={() => handleDelete(item.id!)}>
+                                    <Button variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" onclick={() => requestDelete(item.id!)}>
                                         <Trash2 size={16} />
                                     </Button>
                                 </div>

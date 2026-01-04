@@ -6,6 +6,8 @@
     import { Label } from '$lib/components/ui/label';
     import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '$lib/components/ui/card';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
+    import { toast } from 'svelte-sonner';
+    import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
     import { Loader2, Plus, Trash2 } from 'lucide-svelte';
     import { slide } from 'svelte/transition';
 
@@ -14,6 +16,11 @@
     let showModal = $state(false);
     let saving = $state(false);
     let formData = $state({ name: '', symbol: '' });
+
+    // Delete state
+    let showDeleteModal = $state(false);
+    let deleteTargetId = $state('');
+    let deleting = $state(false);
 
     onMount(loadUnits);
 
@@ -35,21 +42,32 @@
             await commonService.units.create(formData);
             showModal = false;
             formData = { name: '', symbol: '' };
+            toast.success('Unit created successfully');
             await loadUnits();
         } catch (err: any) {
-             alert(err.message || 'Create failed');
+             toast.error(err.message || 'Create failed');
         } finally {
             saving = false;
         }
     }
 
-    async function handleDelete(id: string) {
-        if (!confirm('Are you sure?')) return;
+    function requestDelete(id: string) {
+        deleteTargetId = id;
+        showDeleteModal = true;
+    }
+
+    async function confirmDelete() {
+        if (!deleteTargetId) return;
+        deleting = true;
         try {
-            await commonService.units.delete(id);
+            await commonService.units.delete(deleteTargetId);
+            toast.success('Unit deleted successfully');
             await loadUnits();
+            showDeleteModal = false;
         } catch (err: any) {
-             alert(err.message || 'Delete failed');
+             toast.error(err.message || 'Delete failed');
+        } finally {
+            deleting = false;
         }
     }
 </script>
@@ -94,7 +112,7 @@
                                 <TableCell class="font-bold">{unit.symbol}</TableCell>
                                 <TableCell>{unit.name}</TableCell>
                                 <TableCell class="text-right">
-                                    <Button variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" onclick={() => handleDelete(unit.id)}>
+                                    <Button variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" onclick={() => requestDelete(unit.id)}>
                                         <Trash2 size={16} />
                                     </Button>
                                 </TableCell>
@@ -139,3 +157,13 @@
         </Card>
     </div>
 {/if}
+
+<ConfirmationModal 
+    bind:open={showDeleteModal}
+    title="Delete Unit"
+    description="Are you sure you want to delete this unit? This action cannot be undone."
+    confirmText="Delete"
+    variant="destructive"
+    loading={deleting}
+    onConfirm={confirmDelete}
+/>

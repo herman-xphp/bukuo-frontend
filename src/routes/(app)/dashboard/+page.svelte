@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { user } from '$lib/stores/auth';
+    import { goto } from '$app/navigation';
 	import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '$lib/components/ui/card';
     import { reportsService } from '$lib/services/reports';
     import { onMount } from 'svelte';
@@ -16,6 +17,11 @@
     const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 
     onMount(async () => {
+        if ($user?.role === 'CASHIER') {
+            goto('/pos');
+            return;
+        }
+
         try {
             const res = await reportsService.dashboard();
             stats = res.data;
