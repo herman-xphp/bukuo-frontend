@@ -59,7 +59,11 @@ export interface RegisterData {
     name: string;
     email: string;
     password: string;
+    plan?: string;
+    is_trial?: boolean;
 }
+
+export type RegisterRequest = RegisterData;
 
 export type UserRole = 'OWNER' | 'ADMIN' | 'ACCOUNTANT' | 'VIEWER' | 'CASHIER';
 
@@ -75,6 +79,17 @@ export interface User {
     updated_at?: string;
 }
 
+export interface UpdateProfileRequest {
+    name?: string;
+    email?: string;
+    profile_picture?: string;
+}
+
+export interface ChangePasswordRequest {
+    old_password?: string;
+    new_password?: string;
+}
+
 export interface CreateUserData {
     name: string;
     email: string;
@@ -88,12 +103,33 @@ export interface PaginatedResponse<T> {
     total: number;
 }
 
+export interface SalesTrendItem {
+    date: string;
+    amount: number | string;
+}
+
+export interface ExpenseBreakdownItem {
+    category: string;
+    amount: number | string;
+    percentage: number;
+}
+
+export interface CashFlowTrendItem {
+    date: string;
+    incoming: number | string;
+    outgoing: number | string;
+    net_change: number | string;
+}
+
 export interface DashboardStats {
     total_revenue: number;
     total_expenses: number;
     net_income: number;
     active_accounts: number;
     recent_journals: Journal[];
+    sales_trend?: SalesTrendItem[];
+    expense_breakdown?: ExpenseBreakdownItem[];
+    cash_flow_trend?: CashFlowTrendItem[];
 }
 
 export interface ClosingPreview {

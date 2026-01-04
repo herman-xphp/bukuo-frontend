@@ -8,6 +8,9 @@
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
     import { Badge } from '$lib/components/ui/badge';
     import type { DashboardStats } from '$lib/types';
+    import SalesTrendChart from '$lib/components/charts/SalesTrendChart.svelte';
+    import ExpenseBreakdownChart from '$lib/components/charts/ExpenseBreakdownChart.svelte';
+    import CashFlowChart from '$lib/components/charts/CashFlowChart.svelte';
 
     let stats: DashboardStats | null = $state(null);
     let loading = $state(true);
@@ -114,6 +117,38 @@
                 <CardContent>
                     <div class="text-2xl font-bold">{stats.active_accounts}</div>
                     <p class="text-muted-foreground text-xs">Total active charts</p>
+                </CardContent>
+            </Card>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <Card class="col-span-4">
+                <CardHeader>
+                    <CardTitle>Sales Trend</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <SalesTrendChart data={stats.sales_trend || []} />
+                </CardContent>
+            </Card>
+
+             <Card class="col-span-3">
+                <CardHeader>
+                    <CardTitle>Expense Breakdown</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <ExpenseBreakdownChart data={stats.expense_breakdown || []} />
+                </CardContent>
+            </Card>
+        </div>
+
+        <div class="grid gap-4">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Cash Flow Trend</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <CashFlowChart data={stats.cash_flow_trend || []} />
                 </CardContent>
             </Card>
         </div>

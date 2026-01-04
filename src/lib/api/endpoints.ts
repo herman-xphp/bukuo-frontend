@@ -4,7 +4,8 @@ export const ENDPOINTS = {
 		REGISTER: '/auth/register',
 		ME: '/api/me',
         UPDATE_PROFILE: '/api/users/profile',
-        CHANGE_PASSWORD: '/api/users/change-password'
+        CHANGE_PASSWORD: '/api/users/change-password',
+        UNLOCK: '/auth/unlock'
 	},
 	ACCOUNTS: {
 		LIST: '/api/accounts',

@@ -33,6 +33,14 @@ Ensure you have the following installed:
 - **npm**: v9.0.0 or higher
 - **Bukuo Backend**: Running on `http://localhost:8080` (default)
 
+## 🛳️ Docker Deployment
+
+You can run the frontend along with the backend using the `docker-compose.yml` located in the backend repository:
+
+```bash
+docker-compose up --build
+```
+
 ## 📦 Installation
 
 1.  **Clone the repository**

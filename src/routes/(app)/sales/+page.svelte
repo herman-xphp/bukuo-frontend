@@ -6,7 +6,7 @@
     import { Card, CardContent } from '$lib/components/ui/card';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
     import { Badge } from '$lib/components/ui/badge';
-    import { Loader2, Plus, Search, FileText, Printer, Share2, Trash2 } from 'lucide-svelte';
+    import { Loader2, Plus, Search, FileText, Printer, Share2, Trash2, Eye } from 'lucide-svelte';
     import { printReceipt, generateWhatsAppLink } from '$lib/utils/receipt'; // Import shared utils
     import { toast } from 'svelte-sonner';
     import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
@@ -165,6 +165,9 @@
                                 </TableCell>
                                 <TableCell class="text-right">
                                     <div class="flex justify-end gap-1">
+                                        <Button variant="ghost" size="icon" class="h-8 w-8" href={`/sales/${invoice.id}`} title="View Details">
+                                            <Eye size={16} />
+                                        </Button>
                                         {#if invoice.status !== 'CANCELLED'}
                                             <Button variant="ghost" size="icon" class="h-8 w-8 text-destructive hover:text-destructive" onclick={() => requestVoid(invoice)} title="Void Invoice">
                                                 <Trash2 size={16} />

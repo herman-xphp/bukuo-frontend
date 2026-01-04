@@ -14,7 +14,11 @@
 		CardHeader,
 		CardTitle
 	} from '$lib/components/ui/card';
-	import { Loader2 } from 'lucide-svelte';
+	import { Loader2, ShieldCheck, Zap } from 'lucide-svelte';
+	import { page } from '$app/stores';
+
+	const isTrial = $page.url.searchParams.get('trial') === 'true';
+	const selectedPlan = $page.url.searchParams.get('plan') || 'Starter';
 
 	const registerSchema = z.object({
 		companyName: z.string().min(2, { message: 'Company name must be at least 2 characters' }),
@@ -60,7 +64,9 @@
 				company_name: formData.companyName,
 				name: formData.name,
 				email: formData.email,
-				password: formData.password
+				password: formData.password,
+				plan: selectedPlan,
+				is_trial: isTrial
 			});
 
 			token.set(res.token);
@@ -76,11 +82,41 @@
 </script>
 
 <div class="bg-muted/40 flex min-h-screen items-center justify-center p-4">
-	<Card class="w-full max-w-sm">
-		<CardHeader class="space-y-1">
-			<CardTitle class="text-center text-2xl">Create an account</CardTitle>
-			<CardDescription class="text-center">Enter your information to get started</CardDescription>
-		</CardHeader>
+	<div class="flex w-full max-w-4xl flex-col gap-8 lg:flex-row lg:items-center lg:justify-center">
+		<!-- Value Proposition Side (Industry Standard) -->
+		<div class="hidden flex-1 space-y-6 lg:block">
+			<div class="flex items-center gap-2">
+				<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 font-black text-white text-xl">B</div>
+				<span class="text-2xl font-black tracking-tight text-slate-900">Bukuo</span>
+			</div>
+			<h2 class="text-4xl font-black tracking-tight text-slate-900">
+				{isTrial ? `Mulai Trial 14 Hari Paket ${selectedPlan}` : 'Gabung dengan Ekosistem Bukuo'}
+			</h2>
+			<ul class="space-y-4">
+				<li class="flex items-center gap-3 text-slate-600 font-medium">
+					<ShieldCheck class="h-5 w-5 text-green-500" />
+					Data aman terenkripsi AES-256.
+				</li>
+				<li class="flex items-center gap-3 text-slate-600 font-medium">
+					<Zap class="h-5 w-5 text-indigo-500" />
+					Setup instan dalam hitungan detik.
+				</li>
+			</ul>
+			{#if isTrial}
+				<div class="rounded-2xl bg-indigo-50 p-6 border border-indigo-100">
+					<p class="text-sm font-bold text-indigo-900 mb-2">Benefit Trial:</p>
+					<p class="text-xs text-indigo-700 leading-relaxed">Akses penuh ke semua fitur {selectedPlan}, support prioritas, dan tidak perlu kartu kredit untuk memulai.</p>
+				</div>
+			{/if}
+		</div>
+
+		<Card class="w-full max-w-sm shadow-2xl border-slate-100">
+			<CardHeader class="space-y-1">
+				<CardTitle class="text-2xl font-black">{isTrial ? 'Trial Setup' : 'Create Account'}</CardTitle>
+				<CardDescription>
+					{isTrial ? 'Lengkapi data untuk memulai uji coba gratis Anda.' : 'Enter your information to get started'}
+				</CardDescription>
+			</CardHeader>
 		<CardContent class="grid gap-4">
 			{#if formError}
 				<div class="bg-destructive/15 text-destructive rounded-md p-3 text-center text-sm">
@@ -145,10 +181,11 @@
 		<CardFooter>
 			<p class="text-muted-foreground w-full px-8 text-center text-sm">
 				Already have an account? <a
-					href="/login"
+					href="/login?trial={isTrial}&plan={selectedPlan}"
 					class="hover:text-primary underline underline-offset-4">Sign in</a
 				>
 			</p>
 		</CardFooter>
 	</Card>
+</div>
 </div>

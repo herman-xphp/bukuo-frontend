@@ -15,8 +15,9 @@ import type {
     ListParams
 } from '$lib/types';
 
-// Export inventory service from dedicated file
+// Export services from dedicated files
 export { inventoryService } from './inventory';
+export { purchasingService } from './purchasing';
 
 export const salesService = {
     listInvoices: async () => client<ApiResponse<Invoice[]>>(ENDPOINTS.SALES.INVOICES),

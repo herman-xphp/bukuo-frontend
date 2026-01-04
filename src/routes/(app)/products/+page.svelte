@@ -21,7 +21,7 @@
     let uploading = $state(false);
     let searchQuery = $state('');
     let editingProduct: Product | null = $state(null);
-    let fileInput: HTMLInputElement;
+    let fileInput: HTMLInputElement = $state()!;
 
     let showDeleteModal = $state(false);
     let deleteTarget: Product | null = $state(null);
