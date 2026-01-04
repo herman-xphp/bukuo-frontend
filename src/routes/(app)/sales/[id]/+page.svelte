@@ -9,6 +9,7 @@
     import { Loader2, ArrowLeft, Printer, Share2 } from 'lucide-svelte';
     import { printReceipt, generateWhatsAppLink } from '$lib/utils/receipt';
     import { toast } from 'svelte-sonner';
+    import { formatDate, formatCurrency } from '$lib/utils';
 
     const id = $page.params.id;
     let invoice: any = $state(null);
@@ -30,9 +31,14 @@
     });
 
     function getStatusVariant(status: string) {
-        switch (status) {
-            case 'PAID': return 'default';
+        if (!status) return 'outline';
+        const s = status.toUpperCase();
+        switch (s) {
+            case 'PAID': return 'success';
+            case 'COMPLETE': return 'success';
+            case 'COMPLETED': return 'success';
             case 'PARTIAL': return 'secondary';
+            case 'PENDING': return 'secondary';
             case 'DRAFT': return 'outline';
             case 'OVERDUE': return 'destructive';
             case 'CANCELLED': return 'destructive';
@@ -77,8 +83,8 @@
                                 <TableRow>
                                     <TableCell>{line.product?.name || 'Unknown Product'}</TableCell>
                                     <TableCell class="text-right">{line.quantity}</TableCell>
-                                    <TableCell class="text-right">{currencyFormatter.format(line.unit_price)}</TableCell>
-                                    <TableCell class="text-right font-medium">{currencyFormatter.format(line.total)}</TableCell>
+                                    <TableCell class="text-right">{formatCurrency(line.unit_price)}</TableCell>
+                                    <TableCell class="text-right font-medium">{formatCurrency(line.total)}</TableCell>
                                 </TableRow>
                             {/each}
                         </TableBody>
@@ -98,7 +104,7 @@
                         </div>
                         <div class="flex justify-between text-sm">
                             <span class="text-muted-foreground">Date</span>
-                            <span>{dateFormatter.format(new Date(invoice.invoice_date))}</span>
+                            <span>{formatDate(invoice.invoice_date)}</span>
                         </div>
                         <div class="flex justify-between text-sm">
                             <span class="text-muted-foreground">Customer</span>
@@ -106,7 +112,7 @@
                         </div>
                         <div class="border-t pt-4 flex justify-between font-bold text-lg">
                             <span>Total</span>
-                            <span>{currencyFormatter.format(invoice.total)}</span>
+                            <span>{formatCurrency(invoice.total)}</span>
                         </div>
                         <div class="pt-4 grid grid-cols-2 gap-2">
                              <Button variant="outline" class="w-full gap-2" onclick={() => printReceipt(invoice)}>

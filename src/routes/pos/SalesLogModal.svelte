@@ -1,11 +1,21 @@
+Error: Not found: /sales/quotations/539adf23-ba81-4135-afe1-7a625ee0b082
+    SvelteKitError index.js:47
+    navigate client.js:1600
+    _start_router client.js:2571
+    _start_router client.js:2462
+    start client.js:372
+    async* sales:10095
+    promise callback* sales:10094
+app.js:108:41
 <script lang="ts">
     import { salesService } from '$lib/services/modules';
     import { onMount } from 'svelte';
-    import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog';
+    import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '$lib/components/ui/dialog';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
     import { Button } from '$lib/components/ui/button';
-    import { Loader2, RefreshCw, Printer } from 'lucide-svelte';
+    import { Loader2, RefreshCw, Printer, X } from 'lucide-svelte';
     import { Badge } from '$lib/components/ui/badge';
+    import { cn } from '$lib/utils';
 
     // Props
     let { open = $bindable(false) } = $props();
@@ -33,10 +43,9 @@
         
         loading = true;
         try {
-            // Fetch full details for lines
             const res: any = await salesService.getInvoice(simpleInvoice.id);
             const invoice = res.data || simpleInvoice;
-            const lines = invoice.lines || []; // Fallback if still empty
+            const lines = invoice.lines || [];
 
             const printWindow = window.open('', '_blank', 'width=400,height=600');
             if (printWindow) {
@@ -99,27 +108,13 @@
                                 <span>Subtotal</span>
                                 <span>${currencyFormatter.format(invoice.subtotal || invoice.total)}</span>
                             </div>
-                            ${invoice.tax_amount > 0 ? `
-                            <div class="row">
-                                <span>Tax</span>
-                                <span>${currencyFormatter.format(invoice.tax_amount)}</span>
-                            </div>` : ''}
-                            ${invoice.discount_amount > 0 ? `
-                            <div class="row">
-                                <span>Discount</span>
-                                <span>-${currencyFormatter.format(invoice.discount_amount)}</span>
-                            </div>` : ''}
                             <div class="row grand-total">
                                 <span>TOTAL</span>
                                 <span>${currencyFormatter.format(invoice.total)}</span>
                             </div>
-                             <!-- Optional: Payment Details if available -->
                         </div>
 
-                        <div class="footer">
-                            Thank you for your visit!<br>
-                            Follow us @bukuo.id
-                        </div>
+                        <div class="footer">Thank you! @bukuo.id</div>
                     </body>
                     </html>
                 `;
@@ -127,8 +122,8 @@
                 printWindow.document.close();
             }
         } catch (e) {
-            console.error("Print failed:", e);
-            alert("Failed to load invoice details for printing.");
+            console.error(e);
+            alert("Print failed");
         } finally {
             loading = false;
         }
@@ -137,16 +132,12 @@
     async function loadInvoices() {
         loading = true;
         try {
-            // Fetch invoices (assuming limit 10 or default pagination)
-            // Ideally we'd have a specific endpoint or params for "recent"
             const res = await salesService.listInvoices();
-            console.log("Sales Log Response:", res);
-            // Force cast to any to handle flexible response structure
             const responseData = res.data as any;
             
             if (Array.isArray(responseData)) {
                  invoices = responseData.slice(0, 10);
-            } else if (responseData && Array.isArray(responseData.data)) { // Check for nested data.data
+            } else if (responseData && Array.isArray(responseData.data)) {
                  invoices = responseData.data.slice(0, 10);
             } else if (responseData && Array.isArray(responseData.items)) {
                  invoices = responseData.items.slice(0, 10);
@@ -160,72 +151,73 @@
         }
     }
 
-    // Load when opened
     $effect(() => {
-        if (open) {
-            loadInvoices();
-        }
+        if (open) loadInvoices();
     });
 </script>
 
 <Dialog bind:open>
-    <DialogContent class="sm:max-w-[700px]">
-        <DialogHeader>
-            <DialogTitle class="flex items-center gap-2">
-                Recent Transactions
-                <Button variant="ghost" size="icon" onclick={loadInvoices} disabled={loading}>
-                    <RefreshCw size={16} class={loading ? 'animate-spin' : ''} />
-                </Button>
+    <DialogContent class="w-[95vw] max-w-5xl h-[85vh] p-0 gap-0 overflow-hidden flex flex-col">
+        <DialogHeader class="p-6 border-b shrink-0 bg-muted/5">
+            <DialogTitle class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl font-bold">Recent Transactions</span>
+                    <Button variant="outline" size="icon" onclick={loadInvoices} disabled={loading} class="h-10 w-10">
+                        <RefreshCw size={20} class={loading ? 'animate-spin' : ''} />
+                    </Button>
+                </div>
             </DialogTitle>
-            <p class="text-sm text-muted-foreground">
-                View the last 10 transactions processed at this terminal.
+            <p class="text-muted-foreground text-base mt-2">
+                List of recent sales transactions. Use the Print button to reprint receipts.
             </p>
         </DialogHeader>
 
-        <div class="max-h-[60vh] overflow-y-auto border rounded-md">
+        <div class="flex-1 overflow-auto p-4 md:p-6 bg-background">
             <Table>
                 <TableHeader>
-                    <TableRow>
-                        <TableHead>Invoice #</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Cashier</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead class="text-right">Amount</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead class="text-right">Action</TableHead>
+                    <TableRow class="hover:bg-transparent border-b-2">
+                        <TableHead class="w-[180px] text-base font-bold">Invoice #</TableHead>
+                        <TableHead class="w-[180px] text-base font-bold">Date</TableHead>
+                        <TableHead class="text-base font-bold">Customer</TableHead>
+                        <TableHead class="text-right text-base font-bold w-[150px]">Amount</TableHead>
+                        <TableHead class="text-center text-base font-bold w-[120px]">Status</TableHead>
+                        <TableHead class="text-right text-base font-bold w-[100px]">Print</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {#if loading && invoices.length === 0}
                         <TableRow>
-                            <TableCell colspan="7" class="h-24 text-center">
-                                <Loader2 class="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
+                            <TableCell colspan="6" class="h-48 text-center">
+                                <Loader2 class="mx-auto h-10 w-10 animate-spin text-muted-foreground" />
                             </TableCell>
                         </TableRow>
                     {:else if invoices.length === 0}
                          <TableRow>
-                            <TableCell colspan="7" class="h-24 text-center text-muted-foreground">
+                            <TableCell colspan="6" class="h-48 text-center text-lg text-muted-foreground">
                                 No recent transactions found.
                             </TableCell>
                         </TableRow>
                     {:else}
                         {#each invoices as invoice}
-                            <TableRow>
-                                <TableCell class="font-mono text-xs">{invoice.invoice_no}</TableCell>
-                                <TableCell class="text-xs">{formatDate(invoice.created_at || invoice.invoice_date)}</TableCell>
-                                <TableCell class="text-xs font-medium">{invoice.created_by_name || invoice.notes?.match(/Cashier: (.+)/)?.[1] || '-'}</TableCell>
-                                <TableCell class="text-xs">{invoice.customer?.name || 'Walk-in'}</TableCell>
-                                <TableCell class="text-right font-medium text-xs">
+                            <TableRow class="group h-16 hover:bg-muted/50 data-[state=selected]:bg-muted">
+                                <TableCell class="font-mono text-sm font-medium">{invoice.invoice_no}</TableCell>
+                                <TableCell class="text-sm">{formatDate(invoice.created_at || invoice.invoice_date)}</TableCell>
+                                <TableCell class="text-sm font-medium">{invoice.customer?.name || 'Walk-in'}</TableCell>
+                                <TableCell class="text-right font-bold text-sm">
                                     {currencyFormatter.format(invoice.total)}
                                 </TableCell>
-                                <TableCell>
-                                    <Badge variant={invoice.status === 'PAID' ? 'default' : 'secondary'} class="text-[10px] px-1.5 py-0.5 h-auto">
+                                <TableCell class="text-center">
+                                    <Badge variant="outline" class={cn("text-xs px-2.5 py-1 rounded-md border-0 font-bold shadow-sm tracking-wide", 
+                                        (invoice.status === 'PAID' || invoice.status === 'COMPLETED') ? "bg-emerald-600 text-white hover:bg-emerald-700" : 
+                                        invoice.status === 'CANCELLED' ? "bg-red-600 text-white hover:bg-red-700" :
+                                        "bg-secondary text-secondary-foreground"
+                                    )}>
                                         {invoice.status}
                                     </Badge>
                                 </TableCell>
                                 <TableCell class="text-right">
-                                    <Button variant="ghost" size="icon" class="h-6 w-6" title="Reprint" onclick={() => handlePrint(invoice)} disabled={loading}>
-                                        <Printer size={12} />
+                                    <Button variant="ghost" size="icon" class="h-10 w-10 rounded-full hover:bg-primary/10 hover:text-primary transition-colors" title="Reprint" onclick={() => handlePrint(invoice)} disabled={loading}>
+                                        <Printer size={20} />
                                     </Button>
                                 </TableCell>
                             </TableRow>
@@ -234,5 +226,11 @@
                 </TableBody>
             </Table>
         </div>
+        
+        <DialogFooter class="p-4 border-t bg-muted/5 shrink-0">
+             <Button variant="outline" size="lg" class="w-full md:w-auto min-w-[120px] h-12 text-base" onclick={() => open = false}>
+                Close
+             </Button>
+        </DialogFooter>
     </DialogContent>
 </Dialog>

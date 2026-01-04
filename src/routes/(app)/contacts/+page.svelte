@@ -67,7 +67,8 @@
         try {
             if (isEditing) {
                 await contactsService.update(formData.id!, formData);
-
+                toast.success('Contact updated successfully');
+            } else {
                 await contactsService.create(formData);
                 toast.success('Contact created successfully');
             }

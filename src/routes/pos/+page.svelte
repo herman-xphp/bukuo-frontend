@@ -1,18 +1,18 @@
 <script lang="ts">
     import { productsService, commonService, salesService, contactsService, inventoryService } from '$lib/services/modules';
-    import { onMount } from 'svelte';
+    import { onMount, tick } from 'svelte';
     import { Input } from '$lib/components/ui/input';
     import { Button } from '$lib/components/ui/button';
     import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '$lib/components/ui/card';
     import { cart, cartTotals } from '$lib/stores/pos';
     import { authState } from '$lib/stores/auth.svelte';
-	import { lockStore } from '$lib/stores/lock';
-	import { goto } from '$app/navigation';
+    import { lockStore } from '$lib/stores/lock';
+    import { goto } from '$app/navigation';
     import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-    import { Search, ShoppingCart, Minus, Plus, Trash2, Loader2, CreditCard, Banknote, Tag, Lock, LogOut, MoreVertical, ChevronDown, LayoutDashboard } from 'lucide-svelte';
+    import { Search, ShoppingCart, Minus, Plus, Trash2, Loader2, CreditCard, Banknote, Tag, Lock, LogOut, MoreVertical, ChevronDown, LayoutDashboard, Utensils, Box, Layers, TabletSmartphone } from 'lucide-svelte';
     import { Badge } from '$lib/components/ui/badge';
-    import { slide } from 'svelte/transition';
-    import type { Product, Category } from '$lib/types';
+    import { slide, fly, scale } from 'svelte/transition';
+    import type { Product, Category, Discount } from '$lib/types';
     import { Separator } from '$lib/components/ui/separator';
     import { cn } from '$lib/utils';
     import TransactionSuccessModal from './TransactionSuccessModal.svelte';
@@ -22,8 +22,10 @@
     import { toast } from 'svelte-sonner';
 
     let products: Product[] = $state([]);
-    let stocks: any[] = $state([]); // Store inventory items
+    let stocks: any[] = $state([]); 
     let categories: Category[] = $state([]);
+    let taxes: any[] = $state([]);
+    let discounts: Discount[] = $state([]);
     let loading = $state(true);
     let searchQuery = $state('');
     let selectedCategory = $state<string | null>(null);
@@ -31,47 +33,32 @@
     let showCheckout = $state(false);
     let showSuccessModal = $state(false);
     let lastTransaction: any = $state(null);
-    let paymentMethod = $state('CASH'); // CASH, QRIS
+    let paymentMethod = $state('CASH'); 
     let cashGiven = $state('');
 
-    const currencyFormatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' });
+    const currencyFormatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
     const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 
-    function getInitials(name: string) {
-        return name
-            .split(' ')
-            .map((n) => n[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2);
-    }
-
-    function getProfilePictureUrl(url: string | undefined) {
-        if (!url) return null;
-        if (url.startsWith('http')) return url;
-        return `${API_URL}${url}`;
-    }
     function getProductImageUrl(url: string | undefined) {
         if (!url) return null;
         if (url.startsWith('http')) return url;
         return `${API_URL}${url}`;
     }
 
-
-
     onMount(loadData);
 
     async function loadData() {
         loading = true;
         try {
-            const [productsRes, categoriesRes, contactsRes, stocksRes] = await Promise.all([
+            const [productsRes, categoriesRes, contactsRes, stocksRes, taxesRes, discountsRes] = await Promise.all([
                 productsService.list(),
                 commonService.categories.list(),
                 contactsService.list(),
-                inventoryService.listStock()
+                inventoryService.listStock(),
+                commonService.taxes.list(),
+                commonService.discounts.list()
             ]);
             
-            // Handle Products
             if (productsRes && productsRes.data) {
                 let items: any[] = [];
                 if (Array.isArray(productsRes.data)) {
@@ -80,28 +67,31 @@
                     items = (productsRes.data as any).items;
                 }
                 products = items;
-            } else {
-                products = [];
             }
 
-            // Handle Categories
             if (categoriesRes && categoriesRes.data) {
-                if (Array.isArray(categoriesRes.data)) {
-                    categories = categoriesRes.data;
-                } else if (Array.isArray((categoriesRes.data as any).items)) {
-                    categories = (categoriesRes.data as any).items;
-                }
-            } else {
-                categories = [];
+                const data: any = categoriesRes.data;
+                categories = Array.isArray(data) ? data : (data?.items || []);
             }
 
-            // Handle Stocks
             if (stocksRes && stocksRes.data) {
                 const data: any = stocksRes.data;
                 stocks = Array.isArray(data) ? data : (data?.items || []);
             }
 
-            // Handle Customer (Find "Walk-in" or first customer)
+            if (taxesRes && taxesRes.data) {
+                const data: any = taxesRes.data;
+                taxes = Array.isArray(data) ? data : (data?.items || []);
+                // Auto-select first tax if available and cart has no tax set yet
+                if (taxes.length > 0 && $cart.taxPercentage === 0) {
+                     cart.setTaxPercentage(taxes[0].rate);
+                }
+            }
+
+            if (discountsRes && discountsRes.data) {
+                discounts = discountsRes.data;
+            }
+
             await ensureDefaultCustomer(contactsRes?.data);
 
         } catch (err: any) {
@@ -116,70 +106,42 @@
     let defaultCustomerId = $state('');
 
     async function ensureDefaultCustomer(existingContacts?: any) {
-       if (defaultCustomerId) return; // Already set
-
+        if (defaultCustomerId) return;
         let candidates = existingContacts;
         if (!candidates) {
-            // Fetch if not provided
             try {
                const res: any = await contactsService.list();
                candidates = res.data;
-            } catch (e) {
-                console.error("Failed to fetch contacts for ensure", e);
-                candidates = [];
-            }
+            } catch (e) { candidates = []; }
         }
-        
         const items = Array.isArray(candidates) ? candidates : (candidates as any)?.items || [];
-        
-        // 1. Try to find existing
         let walkIn = items.find((c: any) => c.code === 'WALK-IN' || c.name.toLowerCase().includes('walk-in'));
         
-        // 2. If not found, create
         if (!walkIn) {
-            console.log("Creating Walk-in Customer...");
             try {
                 const createRes: any = await contactsService.create({
                     code: 'WALK-IN',
                     name: 'Walk-in Customer',
-                    contact_type: 'CUSTOMER', // Backend expects snake_case
-                    type: 'CUSTOMER' // Keep for frontend generic type if needed, though backend ignores extra fields usually
+                    contact_type: 'CUSTOMER', type: 'CUSTOMER'
                 } as any);
-                
-                if (createRes && createRes.data) {
-                    walkIn = createRes.data;
-                }
-            } catch (e) {
-                console.error("Failed to create walk-in customer", e);
-            }
+                if (createRes && createRes.data) walkIn = createRes.data;
+            } catch (e) {}
         }
-
-        // 3. Set ID
-        if (walkIn) {
-            defaultCustomerId = walkIn.id;
-        } else if (items.length > 0) {
-            // Fallback to first available
-            defaultCustomerId = items[0].id;
-        }
+        if (walkIn) defaultCustomerId = walkIn.id;
+        else if (items.length > 0) defaultCustomerId = items[0].id;
     }
 
     async function handleCheckout() {
         if ($cart.items.length === 0) return;
-        
-        // JIT Recovery: Ensure customer exists before checkout
+        if (!defaultCustomerId) await ensureDefaultCustomer();
         if (!defaultCustomerId) {
-            await ensureDefaultCustomer();
-        }
-
-        if (!defaultCustomerId) {
-            toast.error("No customer found for transaction. Please create a customer first.");
+            toast.error("No customer found. Please create one.");
             return;
         }
         
         processing = true;
         
         try {
-            // 1. Create Invoice
             const invoiceData = {
                  invoice_no: 'INV-' + Date.now(),
                  invoice_date: new Date().toISOString().split('T')[0],
@@ -187,23 +149,22 @@
                  customer_id: defaultCustomerId, 
                  lines: $cart.items.map(item => ({
                      product_id: item.product.id,
-                     quantity: item.quantity.toString(),
-                     unit_price: item.product.sales_price,
+                     quantity: Number(item.quantity),
+                     unit_price: Number(item.product.sales_price),
                      description: item.product.name,
-                     // Distribute Global Taxes/Discounts to lines
-                     tax_pct: $cart.taxPercentage.toString(),
-                     discount_pct: $cart.discountPercentage.toString()
+                     tax_pct: Number($cart.taxPercentage),
+                     discount_pct: $cart.discount.type === 'PERCENTAGE' 
+                        ? Number($cart.discount.value) 
+                        : Number(($cart.discount.value / $cartTotals.subtotal * 100).toFixed(4)) // Calculate effective % for fixed discount
                  })),
                  notes: `POS Transaction | Cashier: ${authState.user?.name || 'Unknown'}`,
                  status: 'COMPLETED',
-                 payment_amount: paymentMethod === 'CASH' ? cashGiven : $cartTotals.total.toString()
+                 payment_amount: paymentMethod === 'CASH' ? (parseFloat(cashGiven) || 0) : Number($cartTotals.total)
             };
 
-             // API Call
              const res: any = await salesService.createInvoice(invoiceData as any);
              const createdInvoice = res.data || {};
 
-             // Success handling
              const safeTotal = $cartTotals.total || 0;
              const safePaid = parseFloat(invoiceData.payment_amount.toString()) || 0;
              const safeChange = paymentMethod === 'CASH' ? Math.max(0, safePaid - safeTotal) : 0;
@@ -220,7 +181,6 @@
              };
 
              showSuccessModal = true;
-             
              showCheckout = false;
              cashGiven = '';
              
@@ -233,9 +193,7 @@
     }
 
     const filteredProducts = $derived((Array.isArray(products) ? products : []).filter(p => {
-        // Category filter
         if (selectedCategory && p?.category_id !== selectedCategory) return false;
-        // Search filter
         const query = searchQuery.toLowerCase();
         return p?.name?.toLowerCase().includes(query) || p?.code?.toLowerCase().includes(query);
     }));
@@ -247,11 +205,9 @@
     );
 
     function getAvailableStock(productId: string) {
-        // Sum quantity across all warehouses for now. 
-        // We could filter by specific warehouse if selected in settings.
         return stocks
             .filter(s => s.product_id === productId)
-            .reduce((acc, curr) => acc + curr.quantity, 0);
+            .reduce((acc, curr) => acc + Number(curr.quantity), 0);
     }
 
     function handleAddToCart(product: Product) {
@@ -259,12 +215,11 @@
              cart.addToCart(product);
              return;
         }
-
         const available = getAvailableStock(product.id);
         const inCart = $cart.items.find(i => i.product.id === product.id)?.quantity || 0;
         
         if (inCart + 1 > available) {
-            toast.warning(`Stok tidak cukup! Tersisa: ${available}`);
+            toast.warning(`Limited Stock! Only ${available} available.`);
             return;
         }
         cart.addToCart(product);
@@ -274,30 +229,24 @@
         if (item.product.type !== 'SERVICE') {
             const max = getAvailableStock(item.product.id);
             if (newQty > max) {
-                 toast.warning(`Mencapai batas stok! Max: ${max}`);
+                 toast.warning(`Stock Limit Reached (Max: ${max})`);
                  newQty = max;
             }
         }
         if (newQty < 0) newQty = 0;
-        
         cart.updateQuantity(item.product.id, newQty);
     }
 
-
     $effect(() => {
         if (authState.user?.role !== 'CASHIER') return;
-        
         const TIMEOUT_MS = 15 * 60 * 1000;
         const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'mousemove'];
         const handleActivity = () => lockStore.updateActivity();
-        
         events.forEach(e => window.addEventListener(e, handleActivity));
-        
         const interval = setInterval(() => {
              if (!authState.token || $lockStore.isLocked) return;
              if (Date.now() - $lockStore.lastActivity > TIMEOUT_MS) lockStore.setLocked(true);
         }, 30000);
-        
         return () => {
              events.forEach(e => window.removeEventListener(e, handleActivity));
              clearInterval(interval);
@@ -305,282 +254,342 @@
     });
 </script>
 
+<svelte:head>
+    <!-- Prevent zoom on mobile inputs -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</svelte:head>
+
 {#if $lockStore.isLocked}
     <LockScreen />
 {/if}
 
-<div class="flex flex-col md:flex-row h-[calc(100vh-65px)] w-full overflow-hidden gap-0">
-    <!-- Left: Product Grid -->
-    <div class="flex-1 flex flex-col border-r bg-muted/10 p-4 gap-4 overflow-hidden order-2 md:order-1">
-        <!-- Search and Grid (unchanged layout, just content) -->
-        <div class="flex items-center gap-4 bg-background p-4 rounded-xl border shadow-sm">
-            <Search class="text-muted-foreground w-6 h-6" />
-            <Input 
-                class="flex-1 text-lg h-12" 
-                placeholder="Search products..." 
-                bind:value={searchQuery} 
-            />
-        </div>
-
-        <!-- Category Tabs -->
-        {#if categories.length > 0}
-            <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+<!-- Added select-none to prevent text selection while tapping fast -->
+<div class="flex flex-col md:flex-row h-full w-full overflow-hidden bg-slate-50 relative font-sans select-none touch-manipulation">
+    
+    <!-- Left: Product Section -->
+    <div class="flex-1 flex flex-col relative overflow-hidden order-2 md:order-1">
+        <!-- Modern Header / Filter Bar -->
+        <div class="px-3 md:px-6 py-3 md:py-4 flex flex-col md:flex-row items-stretch md:items-center gap-3 shrink-0 bg-white/50 backdrop-blur-sm z-10 sticky top-0">
+             <div class="relative flex-1 group">
+                <Search class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors h-5 w-5" />
+                <Input 
+                    class="pl-10 h-11 bg-white border-slate-200 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 rounded-xl text-base shadow-sm transition-all" 
+                    placeholder="Search items..." 
+                    bind:value={searchQuery} 
+                />
+             </div>
+             
+             <!-- Categories Carousel -->
+             <div class="flex gap-2 overflow-x-auto scrollbar-hide shrink-0 items-center mask-image-linear-to-r max-w-full md:max-w-2xl py-1">
                 <button 
                     class={cn(
-                        "shrink-0 px-4 py-2 rounded-full border text-sm font-medium transition-all",
+                        "flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap active:scale-95 touch-pan-x",
                         selectedCategory === null 
-                            ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                            : "bg-card hover:bg-accent border-border"
+                            ? "bg-slate-900 text-white shadow-lg shadow-slate-900/20" 
+                            : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200"
                     )}
                     onclick={() => selectedCategory = null}
                 >
-                    <Tag size={14} class="inline mr-1.5 -mt-0.5" /> All
+                    <Layers size={16} /> All
                 </button>
                 {#each categories as cat}
                     <button 
                         class={cn(
-                            "shrink-0 px-4 py-2 rounded-full border text-sm font-medium transition-all",
+                            "px-4 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap active:scale-95 border touch-pan-x",
                             selectedCategory === cat.id 
-                                ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                                : "bg-card hover:bg-accent border-border"
+                                ? "bg-slate-900 text-white border-slate-900 shadow-md" 
+                                : "bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
                         )}
                         onclick={() => selectedCategory = cat.id}
                     >
                         {cat.name}
                     </button>
                 {/each}
-            </div>
-        {/if}
-        
+             </div>
+        </div>
+
         <!-- Product Grid -->
-        <div class="flex-1 overflow-auto grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 content-start pb-20 md:pb-0">
+        <div class="flex-1 overflow-y-auto p-3 md:p-6 pt-0 pb-32 overscroll-contain">
             {#if loading}
-                 <div class="col-span-full flex justify-center py-12">
-                    <Loader2 class="animate-spin h-8 w-8 text-muted-foreground" />
+                 <div class="h-full flex flex-col items-center justify-center gap-4 text-slate-400">
+                    <Loader2 class="animate-spin h-10 w-10 text-primary" />
+                    <p class="font-medium">Loading catalog...</p>
                  </div>
             {:else if filteredProducts.length === 0}
-                 <div class="col-span-full text-center text-muted-foreground py-12">
-                    No products found.
+                 <div class="h-full flex flex-col items-center justify-center gap-4 text-slate-400">
+                    <Box size={48} strokeWidth={1.5} />
+                    <p class="text-lg font-medium">No products found</p>
+                    <Button variant="outline" onclick={() => {searchQuery = ''; selectedCategory = null;}}>Clear Filters</Button>
                  </div>
             {:else}
-                {#each filteredProducts as product}
-                    {@const stock = getAvailableStock(product.id)}
-                    {@const isService = product.type === 'SERVICE'}
-                    {@const hasStock = isService || stock > 0}
-                    
-                    <button 
-                        class="flex flex-col text-left bg-card hover:bg-accent/50 active:scale-95 active:bg-accent transition-all duration-100 rounded-xl border shadow-sm overflow-hidden group touch-manipulation select-none relative disabled:opacity-60 disabled:cursor-not-allowed h-full"
-                        onclick={() => handleAddToCart(product)}
-                        disabled={!hasStock}
-                    >
-                         <div class="aspect-square bg-white flex items-center justify-center text-muted-foreground text-xs group-hover:bg-muted/10 overflow-hidden relative p-2 lg:p-0">
-                            {#if product.image_url}
-                                <img 
-                                    src={getProductImageUrl(product.image_url)} 
-                                    alt={product.name}
-                                    class="w-full h-full object-contain lg:object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                            {:else}
-                                <span class="font-mono text-lg font-semibold tracking-wider opacity-30">{product.code}</span>
-                            {/if}
-                            
-                            {#if !isService}
-                                <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold shadow-sm {stock > 0 ? 'bg-background/80 text-foreground' : 'bg-destructive text-destructive-foreground'}">
-                                    {stock > 0 ? `${stock} left` : 'Out of Stock'}
+                <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 md:gap-4 auto-rows-fr">
+                    {#each filteredProducts as product (product.id)}
+                        {@const stock = getAvailableStock(product.id)}
+                        {@const isService = product.type === 'SERVICE'}
+                        {@const hasStock = isService || stock > 0}
+                        
+                        <button 
+                            in:scale={{duration: 250, start: 0.95}}
+                            class="group relative flex flex-col bg-white rounded-2xl border border-slate-100 shadow-sm md:hover:shadow-xl md:hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 overflow-hidden text-left h-full disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer touch-manipulation"
+                            onclick={() => handleAddToCart(product)}
+                            disabled={!hasStock}
+                        >
+                             <!-- Image Area -->
+                             <div class="aspect-[4/3] w-full bg-slate-50 flex items-center justify-center relative p-4 overflow-hidden">
+                                {#if product.image_url}
+                                    <img 
+                                        src={getProductImageUrl(product.image_url)} 
+                                        alt={product.name}
+                                        class="w-full h-full object-contain mix-blend-multiply md:group-hover:scale-110 transition-transform duration-500"
+                                    />
+                                {:else}
+                                    <Utensils class="text-slate-200 h-10 w-10 md:h-12 md:w-12" />
+                                {/if}
+                                
+                                <!-- Price Tag Floating -->
+                                <div class="absolute bottom-2 left-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg text-[10px] md:text-xs font-bold font-mono text-slate-900 shadow-sm border border-slate-100">
+                                    {product.code}
                                 </div>
-                            {/if}
-                         </div>
-                         <div class="p-3 flex flex-col gap-1 flex-1 min-w-0 w-full">
-                            <h3 class="font-semibold line-clamp-2 text-xs md:text-sm leading-tight min-h-[2.5em]">{product.name}</h3>
-                            <p class="text-primary font-bold text-sm md:text-base truncate w-full">{currencyFormatter.format(parseFloat(product.sales_price))}</p>
-                         </div>
-                    </button>
-                {/each}
+
+                                <!-- Stock Badge (Top Right) -->
+                                {#if !isService}
+                                    <div class={cn("absolute top-2 right-2 px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide shadow-sm backdrop-blur-md border", 
+                                        stock > 5 ? "bg-emerald-100/90 text-emerald-700 border-emerald-200" : 
+                                        stock > 0 ? "bg-amber-100/90 text-amber-700 border-amber-200" : 
+                                        "bg-red-100/90 text-red-700 border-red-200"
+                                    )}>
+                                        {stock > 0 ? `${stock} Left` : 'Sold Out'}
+                                    </div>
+                                {/if}
+                             </div>
+
+                             <!-- Content -->
+                             <div class="p-3 md:p-4 flex flex-col gap-1 flex-1 w-full relative">
+                                <h3 class="font-semibold text-slate-800 text-sm leading-snug line-clamp-2 min-h-[2.5em] md:group-hover:text-primary transition-colors">{product.name}</h3>
+                                
+                                <div class="mt-auto flex items-end justify-between pt-2">
+                                     <span class="text-base md:text-lg font-bold text-primary">{currencyFormatter.format(parseFloat(product.sales_price))}</span>
+                                     <!-- Stock badge moved to image area -->
+                                </div>
+                             </div>
+                        </button>
+                    {/each}
+                </div>
             {/if}
         </div>
     </div>
 
-    <!-- Right: Cart -->
-    <div class="w-full md:w-[380px] lg:w-[420px] flex flex-col bg-background shadow-xl z-20 order-1 md:order-2 border-b md:border-b-0 md:border-l h-[40vh] md:h-full">
-        <div class="p-4 border-b flex flex-col gap-4 bg-card shrink-0">
-
-
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <div class="p-2 bg-primary/10 rounded-full text-primary">
-                        <ShoppingCart size={20} />
-                    </div>
-                    <h2 class="font-bold text-lg">Current Order</h2>
+    <!-- Right: Smart Cart Sidebar -->
+    <!-- Optimised for Tablet: w-full on mobile (hidden/modal), w-[350px] on tablet portrait, w-[420px] on landscape -->
+    <div class="hidden md:flex flex-col bg-white border-l border-slate-200 shadow-2xl z-20 relative w-[340px] lg:w-[420px] order-1 md:order-2 h-full">
+        <!-- Floating Header -->
+        <div class="p-4 md:p-5 bg-white border-b border-slate-100 flex items-center justify-between shrink-0 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] z-10">
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                    <ShoppingCart size={20} class="absolute" />
                 </div>
-                <Badge variant="secondary" class="text-sm px-3 py-1">{$cartTotals.itemCount} Items</Badge>
+                <div>
+                    <h2 class="font-bold text-slate-900 text-sm md:text-base">Current Order</h2>
+                    <p class="text-xs text-muted-foreground">Order #POS-{Date.now().toString().slice(-4)}</p>
+                </div>
             </div>
+            {#if $cartTotals.itemCount > 0}
+                <button class="text-xs text-red-500 hover:text-red-700 font-medium px-2 py-1 hover:bg-red-50 rounded-lg transition-colors p-2 md:p-1 touch-manipulation" onclick={() => cart.clear()}>
+                    Clear All
+                </button>
+            {/if}
         </div>
 
-        <div class="flex-1 overflow-auto p-4 flex flex-col gap-3">
+        <!-- Items List -->
+        <div class="flex-1 overflow-y-auto p-3 md:p-4 content-start space-y-3 bg-slate-50/50 overscroll-contain">
              {#if $cart.items.length === 0}
-                <div class="flex-1 flex flex-col items-center justify-center text-muted-foreground text-center opacity-50 p-8">
-                    <ShoppingCart size={64} class="mb-4 text-muted-foreground/30" />
-                    <p class="text-lg font-medium">Cart is empty</p>
-                    <p class="text-sm">Tap items to add to order</p>
+                <div class="h-full flex flex-col items-center justify-center text-center p-8 opacity-60">
+                    <div class="h-24 w-24 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                        <TabletSmartphone size={40} class="text-slate-300" />
+                    </div>
+                    <p class="text-slate-500 font-medium">Ready for Orders</p>
+                    <p class="text-sm text-slate-400 mt-1 max-w-[200px]">Select items from the menu to build your order.</p>
                 </div>
              {:else}
-                {#each $cart.items as item}
-                    <div class="flex gap-3 items-center p-3 rounded-xl border bg-card/50 shadow-sm" transition:slide={{ duration: 200 }}>
-                         <div class="flex-1 min-w-0">
-                            <h4 class="font-medium text-sm line-clamp-1 truncate pr-2">{item.product.name}</h4>
-                            <p class="text-xs text-muted-foreground font-mono">{item.product.code}</p>
-                            <p class="text-primary font-bold text-sm mt-0.5">
-                                {currencyFormatter.format(parseFloat(item.product.sales_price) * item.quantity)}
-                            </p>
+                {#each $cart.items as item (item.product.id)}
+                    <div 
+                        transition:fly={{x: 20, duration: 300}}
+                        class="flex gap-3 p-3 bg-white rounded-xl border border-slate-100 shadow-sm group hover:border-primary/20 hover:shadow-md transition-all relative overflow-hidden"
+                    >
+                         <!-- Image Thumbnail -->
+                         <div class="h-14 w-14 bg-slate-50 rounded-lg shrink-0 overflow-hidden flex items-center justify-center border border-slate-100">
+                             {#if item.product.image_url}
+                                <img src={getProductImageUrl(item.product.image_url)} class="w-full h-full object-cover" alt="" />
+                             {:else}
+                                <Tag size={16} class="text-slate-300" />
+                             {/if}
                          </div>
-                         
-                         <div class="flex items-center gap-2">
-                             <div class="flex items-center gap-1 bg-muted rounded-lg border p-1">
-                                <button 
-                                    class="h-9 w-9 flex items-center justify-center hover:bg-background active:bg-background rounded-md transition-colors touch-manipulation"
-                                    onclick={() => updateQuantity(item, item.quantity - 1)}
-                                >
-                                    <Minus size={16} />
-                                </button>
-                                <input
-                                    type="number"
-                                    class="w-12 text-center bg-transparent border-none text-sm font-bold font-mono focus:ring-0 p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                    value={item.quantity}
-                                    onchange={(e) => updateQuantity(item, parseInt(e.currentTarget.value) || 1)}
-                                />
-                                 <button 
-                                    class="h-9 w-9 flex items-center justify-center hover:bg-background active:bg-background rounded-md transition-colors touch-manipulation disabled:opacity-30 disabled:cursor-not-allowed"
-                                    onclick={() => updateQuantity(item, item.quantity + 1)}
-                                    disabled={item.product.type !== 'SERVICE' && item.quantity >= getAvailableStock(item.product.id)}
-                                >
-                                    <Plus size={16} />
-                                </button>
-                             </div>
-                             
-                             <button
-                                class="h-9 w-9 flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
-                                onclick={() => updateQuantity(item, 0)}
-                                title="Remove Item"
-                             >
-                                <Trash2 size={18} />
-                             </button>
+
+                         <!-- Details -->
+                         <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                              <div>
+                                  <h4 class="font-semibold text-slate-800 text-sm truncate">{item.product.name}</h4>
+                                  <p class="text-primary font-bold text-sm mt-0.5">{currencyFormatter.format(parseInt(item.product.sales_price))}</p>
+                              </div>
+                              
+                              <!-- Controls -->
+                              <div class="flex items-center justify-between mt-2">
+                                  <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5">
+                                      <button class="w-8 h-8 flex items-center justify-center bg-white rounded shadow-sm text-slate-600 active:text-primary active:scale-90 transition-all touch-manipulation" onclick={() => updateQuantity(item, item.quantity - 1)}>
+                                          <Minus size={16} strokeWidth={2.5} />
+                                      </button>
+                                      <input 
+                                        type="number" 
+                                        class="w-10 text-center bg-transparent border-none text-sm font-bold p-0 focus:ring-0" 
+                                        value={item.quantity} 
+                                        readonly 
+                                      />
+                                      <button class="w-8 h-8 flex items-center justify-center bg-white rounded shadow-sm text-slate-600 active:text-primary active:scale-90 transition-all disabled:opacity-50 touch-manipulation" 
+                                        onclick={() => updateQuantity(item, item.quantity + 1)}
+                                        disabled={item.product.type !== 'SERVICE' && item.quantity >= getAvailableStock(item.product.id)}>
+                                          <Plus size={16} strokeWidth={2.5} />
+                                      </button>
+                                  </div>
+                                  <div class="font-bold text-slate-800 text-sm ml-2">
+                                      {currencyFormatter.format(parseFloat(item.product.sales_price) * item.quantity)}
+                                  </div>
+                              </div>
                          </div>
                     </div>
                 {/each}
              {/if}
         </div>
 
-        <!-- Cart Summary & Calculations -->
-        <div class="p-4 bg-muted/20 border-t space-y-4 shrink-0 pb-safe">
-            <div class="space-y-4 text-sm">
-                <div class="flex justify-between text-muted-foreground">
+        <!-- Summary & Actions -->
+        <div class="bg-white border-t border-slate-100 shadow-[0_-4px_20px_-5px_rgba(0,0,0,0.05)] p-4 md:p-5 pb-safe z-30">
+            <div class="space-y-3 mb-5">
+                <div class="flex justify-between text-slate-500 text-sm">
                     <span>Subtotal</span>
                     <span>{currencyFormatter.format($cartTotals.subtotal)}</span>
                 </div>
                 
-                <!-- Discount & Tax Inputs -->
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="space-y-1">
-                        <Label class="text-xs text-muted-foreground">Discount (%)</Label>
-                        <Input 
-                            type="number" 
-                            min="0" 
-                            max="100" 
-                            class="h-9 bg-background" 
-                            value={$cart.discountPercentage}
-                            oninput={(e: Event & { currentTarget: HTMLInputElement }) => cart.setDiscountPercentage(parseFloat(e.currentTarget.value) || 0)}
-                        />
-                    </div>
-                    <div class="space-y-1">
-                        <Label class="text-xs text-muted-foreground">Tax (%)</Label>
-                        <Input 
-                            type="number" 
-                            min="0" 
-                            max="100" 
-                            class="h-9 bg-background" 
-                            value={$cart.taxPercentage}
-                            oninput={(e: Event & { currentTarget: HTMLInputElement }) => cart.setTaxPercentage(parseFloat(e.currentTarget.value) || 0)}
-                        />
-                    </div>
+                <div class="grid grid-cols-2 gap-3">
+                     <div class="bg-slate-50 p-2 rounded-lg flex items-center gap-2 border border-slate-100 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 transition-all">
+                        <span class="text-xs font-bold text-slate-400 px-1">Disc</span>
+                        <select class="w-full bg-transparent border-none text-right font-bold text-sm p-0 focus:ring-0 text-slate-700"
+                            value={$cart.discount?.id || ""} 
+                            onchange={(e) => {
+                                const id = e.currentTarget.value;
+                                if (!id) {
+                                    cart.setDiscount(null, 'PERCENTAGE', 0);
+                                } else {
+                                    const d = discounts.find(x => x.id === id);
+                                    if(d) cart.setDiscount(d.id, d.type, d.value);
+                                }
+                            }}
+                        >
+                            <option value="">No Discount</option>
+                            {#each discounts as d}
+                                <option value={d.id}>{d.name} ({d.type === 'PERCENTAGE' ? d.value + '%' : currencyFormatter.format(d.value)})</option>
+                            {/each}
+                        </select>
+                     </div>
+                     <div class="bg-slate-50 p-2 rounded-lg flex items-center gap-2 border border-slate-100 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 transition-all">
+                        <span class="text-xs font-bold text-slate-400 px-1">Tax</span>
+                        <select class="w-full bg-transparent border-none text-right font-bold text-sm p-0 focus:ring-0 text-slate-700"
+                            value={$cart.taxPercentage} 
+                            onchange={(e) => cart.setTaxPercentage(parseFloat(e.currentTarget.value)||0)}
+                        >
+                            <option value={0}>No Tax (0%)</option>
+                            {#each taxes as tax}
+                                <option value={tax.rate}>{tax.code} ({tax.rate}%)</option>
+                            {/each}
+                        </select>
+                     </div>
                 </div>
 
                 {#if $cartTotals.discountAmount > 0}
-                <div class="flex justify-between text-yellow-600 font-medium">
-                    <span>Discount ({$cart.discountPercentage}%)</span>
-                    <span>-{currencyFormatter.format($cartTotals.discountAmount)}</span>
-                </div>
+                    <div class="flex justify-between text-sm text-red-500 font-medium" transition:slide>
+                        <span>Discount ({$cart.discount.type === 'PERCENTAGE' ? $cart.discount.value + '%' : 'Fixed'})</span>
+                        <span>- {currencyFormatter.format($cartTotals.discountAmount)}</span>
+                    </div>
                 {/if}
-                
+
                 {#if $cartTotals.taxAmount > 0}
-                <div class="flex justify-between text-muted-foreground">
-                    <span>Tax ({$cart.taxPercentage}%)</span>
-                    <span>{currencyFormatter.format($cartTotals.taxAmount)}</span>
-                </div>
+                    <div class="flex justify-between text-sm text-slate-600 font-medium" transition:slide>
+                        <span>Tax ({$cart.taxPercentage}%)</span>
+                        <span>+ {currencyFormatter.format($cartTotals.taxAmount)}</span>
+                    </div>
                 {/if}
 
-                <div class="flex justify-between font-bold text-xl pt-2 border-t mt-2">
-                    <span>Total</span>
-                    <span class="text-primary">{currencyFormatter.format($cartTotals.total)}</span>
+                <Separator class="my-2" />
+                
+                <div class="flex justify-between items-end">
+                    <span class="font-bold text-slate-700 text-lg">Total</span>
+                    <span class="font-extrabold text-3xl text-primary leading-none">
+                        {currencyFormatter.format($cartTotals.total)}
+                    </span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-[auto_1fr] gap-3">
-                 <Button variant="outline" class="h-12 w-12 p-0 border-destructive/50 text-destructive hover:bg-destructive/10 rounded-xl" onclick={() => cart.clear()} disabled={$cart.items.length === 0}>
-                    <Trash2 size={20} />
-                </Button>
-                 <Button class="h-12 text-lg font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-[0.98] transition-all" size="lg" disabled={$cart.items.length === 0} onclick={() => showCheckout = true}>
-                    <CreditCard size={20} class="mr-2" /> Checkout
-                </Button>
-            </div>
+            <Button size="lg" class="w-full h-14 text-lg font-bold rounded-2xl shadow-lg shadow-primary/25 active:scale-[0.98] transition-all" 
+                disabled={$cart.items.length === 0} 
+                onclick={() => showCheckout = true}>
+                Pay Now
+            </Button>
         </div>
+    </div>
+    
+    <!-- Mobile Cart Button (Only visible on small screens) -->
+    <div class="md:hidden fixed bottom-6 right-6 z-50">
+        <Button class="rounded-full h-16 w-16 shadow-2xl relative" onclick={() => showCheckout = true} disabled={$cart.items.length === 0}>
+             <ShoppingCart size={24} />
+             {#if $cartTotals.itemCount > 0}
+                <span class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full text-xs font-bold w-6 h-6 flex items-center justify-center border-2 border-white">{$cartTotals.itemCount}</span>
+             {/if}
+        </Button>
     </div>
 </div>
 
-<!-- Checkout Modal -->
+<!-- Refined Checkout Modal (Same as before but active states enhanced) -->
 {#if showCheckout}
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4" transition:slide>
-         <Card class="w-full max-w-md shadow-2xl border-primary/20">
-            <CardHeader class="border-b bg-muted/10 pb-4">
-                <CardTitle class="flex items-center justify-between">
-                    <span>Finalize Payment</span>
-                    <span class="text-primary">{currencyFormatter.format($cartTotals.total)}</span>
-                </CardTitle>
-                <CardDescription>Select payment method to complete order.</CardDescription>
-            </CardHeader>
-            <CardContent class="pt-6 space-y-6">
-                 <div class="grid grid-cols-2 gap-4">
-                    <button 
-                        class="flex flex-col items-center justify-center gap-2 p-4 border rounded-xl hover:bg-accent hover:border-primary transition-all {paymentMethod === 'CASH' ? 'border-primary bg-primary/5 ring-1 ring-primary' : ''}"
-                        onclick={() => paymentMethod = 'CASH'}
-                    >
-                        <Banknote size={24} />
-                        <span class="font-medium">Cash</span>
+    <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" transition:slide>
+         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-white/20 overflow-hidden" in:scale={{start:0.95}}>
+            <div class="bg-slate-50 px-6 py-4 border-b flex justify-between items-center">
+                <div>
+                     <h3 class="font-bold text-lg">Checkout</h3>
+                     <p class="text-xs text-muted-foreground">Complete payment securely.</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-muted-foreground">Total Amount</p>
+                    <p class="font-bold text-primary text-lg">{currencyFormatter.format($cartTotals.total)}</p>
+                </div>
+            </div>
+            
+            <div class="p-6 space-y-6">
+                 <!-- Payment Method Selector -->
+                 <div class="grid grid-cols-2 gap-3">
+                    <button class={cn("flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all touch-manipulation active:scale-[0.98]", paymentMethod === 'CASH' ? "border-primary bg-primary/5 text-primary" : "border-slate-100 hover:bg-slate-50 text-slate-500")} onclick={() => paymentMethod = 'CASH'}>
+                        <Banknote size={28} />
+                        <span class="font-bold text-sm">Cash</span>
                     </button>
-
-                    <button 
-                        class="flex flex-col items-center justify-center gap-2 p-4 border rounded-xl hover:bg-accent hover:border-primary transition-all {paymentMethod === 'QRIS' ? 'border-primary bg-primary/5 ring-1 ring-primary' : ''}"
-                        onclick={() => paymentMethod = 'QRIS'}
-                    >
-                        <CreditCard size={24} />
-                        <span class="font-medium">QRIS / Card</span>
+                    <button class={cn("flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all touch-manipulation active:scale-[0.98]", paymentMethod === 'QRIS' ? "border-primary bg-primary/5 text-primary" : "border-slate-100 hover:bg-slate-50 text-slate-500")} onclick={() => paymentMethod = 'QRIS'}>
+                        <CreditCard size={28} />
+                        <span class="font-bold text-sm">QRIS / Card</span>
                     </button>
                  </div>
 
                  {#if paymentMethod === 'CASH'}
-                    <div class="space-y-4 bg-muted/30 p-4 rounded-lg border">
-                        <div class="space-y-2">
-                             <label for="cash-input" class="text-xs uppercase font-bold text-muted-foreground">Cash Received</label>
-                             <div class="relative">
-                                <span class="absolute left-3 top-2.5 font-bold text-muted-foreground">Rp</span>
-                                <Input id="cash-input" class="pl-10 text-3xl font-mono h-14 font-bold" type="text" value={new Intl.NumberFormat('id-ID').format(parseFloat(cashGiven || '0'))} readonly />
-                             </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-4" transition:slide>
+                        <div>
+                            <label for="cashReceived" class="text-xs font-bold text-slate-400 uppercase tracking-wider pl-1">Cash Received</label>
+                            <div class="relative mt-1">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-400">Rp</span>
+                                <input id="cashReceived" type="text" class="w-full h-14 pl-12 pr-4 rounded-xl border-slate-200 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 font-mono text-2xl font-bold bg-white shadow-sm"
+                                    value={new Intl.NumberFormat('id-ID').format(parseFloat(cashGiven || '0'))} readonly />
+                            </div>
                         </div>
-                        
                         <Numpad bind:value={cashGiven} />
-
-                        <div class="flex justify-between items-center pt-2 border-t">
-                             <span class="text-sm font-medium">Change Due</span>
-                             <span class="text-xl font-bold {changeDue > 0 ? 'text-green-600' : 'text-muted-foreground'}">
+                        <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                             <span class="text-sm font-medium text-slate-600">Change Due</span>
+                             <span class={cn("text-xl font-bold", changeDue > 0 ? "text-emerald-600" : "text-slate-400")}>
                                 {currencyFormatter.format(changeDue)}
                              </span>
                         </div>
@@ -588,19 +597,17 @@
                  {/if}
 
                  <div class="flex gap-3 pt-2">
-                    <Button variant="outline" class="flex-1" onclick={() => showCheckout = false}>Cancel</Button>
-                    <Button 
-                        class="flex-[2] gap-2" 
-                        size="lg" 
+                    <Button variant="outline" class="flex-1 h-12 rounded-xl text-base touch-manipulation" onclick={() => showCheckout = false}>Cancel</Button>
+                    <Button class="flex-[2] h-12 rounded-xl text-base font-bold shadow-lg shadow-primary/20 touch-manipulation" 
                         disabled={processing || (paymentMethod === 'CASH' && parseFloat(cashGiven || '0') < $cartTotals.total)}
                         onclick={handleCheckout}
                     >
-                        {#if processing} <Loader2 class="animate-spin" /> {/if}
-                        Complete Order
+                        {#if processing} <Loader2 class="animate-spin mr-2" /> {/if}
+                        Confirm Payment
                     </Button>
                  </div>
-            </CardContent>
-         </Card>
+            </div>
+         </div>
     </div>
 {/if}
 
@@ -609,4 +616,3 @@
     transaction={lastTransaction} 
     onClose={() => cart.clear()}
 />
-```

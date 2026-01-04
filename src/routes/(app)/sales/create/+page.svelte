@@ -80,7 +80,7 @@
                 items: items.map(i => ({
                     product_id: i.product_id,
                     quantity: Number(i.quantity),
-                    price: Number(i.unit_price) // Backend usually expects 'price' for sales items
+                    unit_price: Number(i.unit_price)
                 })),
                 notes
             });

@@ -9,6 +9,7 @@
     import { Loader2, Plus, Search, FileText, Printer, Share2, Trash2, Eye, Receipt, FileStack, ShoppingBag } from 'lucide-svelte';
     import { printReceipt, generateWhatsAppLink } from '$lib/utils/receipt'; 
     import { toast } from 'svelte-sonner';
+    import { formatDate, formatCurrency } from '$lib/utils';
     import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
     import Tabs from '$lib/components/ui/Tabs.svelte';
     import QuotationTable from '$lib/components/sales/QuotationTable.svelte';
@@ -63,7 +64,7 @@
     });
 
     const filteredInvoices = $derived(invoices.filter(inv => 
-        inv.invoice_number?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        inv.invoice_no?.toLowerCase().includes(searchQuery.toLowerCase()) || 
         inv.customer_name?.toLowerCase().includes(searchQuery.toLowerCase())
     ));
 
@@ -71,9 +72,14 @@
     const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 
     function getStatusVariant(status: string) {
-        switch (status) {
-            case 'PAID': return 'default'; 
+        if (!status) return 'outline';
+        const s = status.toUpperCase();
+        switch (s) {
+            case 'PAID': return 'success'; 
+            case 'COMPLETE': return 'success'; // Handle COMPLETE
+            case 'COMPLETED': return 'success'; // Handle COMPLETED just in case
             case 'PARTIAL': return 'secondary';
+            case 'PENDING': return 'secondary';
             case 'DRAFT': return 'outline';
             case 'OVERDUE': return 'destructive';
             case 'CANCELLED': return 'destructive';
@@ -190,10 +196,10 @@
                         {:else}
                             {#each filteredInvoices as invoice}
                                 <TableRow>
-                                    <TableCell class="font-mono font-medium">{invoice.invoice_number}</TableCell>
-                                    <TableCell class="text-muted-foreground">{dateFormatter.format(new Date(invoice.date))}</TableCell>
+                                    <TableCell class="font-mono font-medium">{invoice.invoice_no}</TableCell>
+                                    <TableCell class="text-muted-foreground">{formatDate(invoice.invoice_date)}</TableCell>
                                     <TableCell>{invoice.customer_name || 'Walk-in'}</TableCell>
-                                    <TableCell class="text-right font-mono">{currencyFormatter.format(invoice.total_amount)}</TableCell>
+                                    <TableCell class="text-right font-mono">{formatCurrency(invoice.total)}</TableCell>
                                     <TableCell>
                                         <Badge variant={getStatusVariant(invoice.status)}>
                                             {invoice.status}

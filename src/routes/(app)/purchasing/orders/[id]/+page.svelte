@@ -104,7 +104,7 @@
                         </div>
                         <div class="border-t pt-4 flex justify-between font-bold text-lg">
                             <span>Total</span>
-                            <span>{currencyFormatter.format(order.total_amount)}</span>
+                            <span>{currencyFormatter.format(Number(order.total_amount) || 0)}</span>
                         </div>
                     </CardContent>
                 </Card>

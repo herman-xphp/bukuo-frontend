@@ -31,7 +31,7 @@
         try {
             const [wRes, pRes] = await Promise.all([
                 commonService.warehouses.list(),
-                productsService.list({ limit: 1000 })
+                productsService.list({ page: 1, page_size: 1000 })
             ]);
             warehouses = wRes.data || [];
             products = pRes.data || [];

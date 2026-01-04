@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { authState } from '$lib/stores/auth.svelte';
     import { goto } from '$app/navigation';
+	import { hasFeature } from '$lib/config/plans';
 	import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '$lib/components/ui/card';
     import { reportsService } from '$lib/services/reports';
     import { onMount } from 'svelte';
@@ -162,6 +163,7 @@
                 </CardContent>
             </Card>
 
+             {#if hasFeature(authState.company?.plan, 'reportsAdvanced')}
              <Card class="col-span-3">
                 <CardHeader>
                     <CardTitle>Expense Breakdown</CardTitle>
@@ -170,8 +172,10 @@
                     <ExpenseBreakdownChart data={stats.expense_breakdown || []} />
                 </CardContent>
             </Card>
+            {/if}
         </div>
 
+        {#if hasFeature(authState.company?.plan, 'reportsAdvanced')}
         <div class="grid gap-4">
              <Card>
                 <CardHeader>
@@ -182,6 +186,7 @@
                 </CardContent>
             </Card>
         </div>
+        {/if}
 
         <!-- Recent Journals -->
         <Card class="col-span-4">

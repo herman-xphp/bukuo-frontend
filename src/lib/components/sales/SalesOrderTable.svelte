@@ -18,13 +18,15 @@
     const currencyFormatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' });
     const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 
-    function getStatusVariant(status: string) {
+    function getStatusColor(status: string) {
         switch (status) {
-            case 'CONFIRMED': return 'default';
-            case 'SHIPPED': return 'secondary';
-            case 'DRAFT': return 'outline';
-            case 'CANCELLED': return 'destructive';
-            default: return 'outline';
+            case 'CONFIRMED': return 'bg-emerald-100 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+            case 'COMPLETED': return 'bg-emerald-100 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+            case 'SHIPPED': return 'bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-100';
+            case 'SENT': return 'bg-blue-100 text-blue-700 border-blue-200 hover:bg-blue-100';
+            case 'DRAFT': return 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-100';
+            case 'CANCELLED': return 'bg-red-100 text-red-700 border-red-200 hover:bg-red-100';
+            default: return 'bg-slate-100 text-slate-700 border-slate-200';
         }
     }
 
@@ -76,12 +78,12 @@
         {:else}
             {#each orders as o}
                 <TableRow>
-                    <TableCell class="font-mono font-medium">{o.order_number}</TableCell>
+                    <TableCell class="font-mono font-medium">{o.order_no}</TableCell>
                     <TableCell class="text-muted-foreground">{dateFormatter.format(new Date(o.order_date))}</TableCell>
                     <TableCell>{o.customer_name || 'Generic Customer'}</TableCell>
-                    <TableCell class="text-right font-mono">{currencyFormatter.format(o.total_amount)}</TableCell>
+                    <TableCell class="text-right font-mono">{currencyFormatter.format(Number(o.total))}</TableCell>
                     <TableCell>
-                        <Badge variant={getStatusVariant(o.status)}>
+                        <Badge variant="outline" class={getStatusColor(o.status)}>
                             {o.status}
                         </Badge>
                     </TableCell>

@@ -48,6 +48,16 @@
             default: return 'secondary';
         }
     }
+    function formatDate(dateString: string) {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '-';
+        try {
+            return dateFormatter.format(date);
+        } catch (e) {
+            return '-';
+        }
+    }
 </script>
 
 <div class="space-y-6">
@@ -97,7 +107,7 @@
                         {#each filteredTransfers as transfer}
                             <TableRow>
                                 <TableCell class="font-mono font-medium">{transfer.transfer_no}</TableCell>
-                                <TableCell>{dateFormatter.format(new Date(transfer.transfer_date))}</TableCell>
+								<TableCell>{formatDate(transfer.transfer_date)}</TableCell>
                                 <TableCell>{transfer.from_warehouse_id} (TODO)</TableCell>
                                 <TableCell><ArrowRight size={16} class="text-muted-foreground" /></TableCell>
                                 <TableCell>{transfer.to_warehouse_id} (TODO)</TableCell>

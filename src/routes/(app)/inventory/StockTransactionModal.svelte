@@ -23,7 +23,7 @@
 
     onMount(async () => {
         try {
-            const res = await productsService.list();
+            const res = await productsService.list({ page: 1, page_size: 1000 });
             // Handle paginated response structure { items: [], ... }
             const data: any = res.data;
             products = Array.isArray(data) ? data : (data?.items || []);

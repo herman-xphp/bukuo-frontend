@@ -18,24 +18,14 @@
     const currencyFormatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' });
     const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 
-    function getStatusVariant(status: string) {
+    function getStatusColor(status: string) {
         switch (status) {
-            case 'ACCEPTED': return 'default';
-            case 'SENT': return 'secondary';
-            case 'DRAFT': return 'outline';
-            case 'REJECTED': return 'destructive';
-            case 'EXPIRED': return 'destructive';
-            default: return 'outline';
-        }
-    }
-
-    async function handleAccept(id: string) {
-        try {
-            await salesService.acceptQuotation(id);
-            toast.success('Penawaran diterima! Berhasil membuat Sales Order.');
-            onRefresh();
-        } catch (err: any) {
-            toast.error('Gagal menerima penawaran: ' + err.message);
+            case 'ACCEPTED': return 'bg-emerald-100 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+            case 'SENT': return 'bg-blue-100 text-blue-700 border-blue-200 hover:bg-blue-100';
+            case 'DRAFT': return 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-100';
+            case 'REJECTED': return 'bg-red-100 text-red-700 border-red-200 hover:bg-red-100';
+            case 'EXPIRED': return 'bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100';
+            default: return 'bg-slate-100 text-slate-700 border-slate-200';
         }
     }
 
@@ -46,6 +36,16 @@
             onRefresh();
         } catch (err: any) {
             toast.error('Gagal mengirim penawaran: ' + err.message);
+        }
+    }
+
+    async function handleAccept(id: string) {
+        try {
+            await salesService.acceptQuotation(id);
+            toast.success('Penawaran diterima! Sales Order telah dibuat.');
+            onRefresh();
+        } catch (err: any) {
+            toast.error('Gagal menerima penawaran: ' + err.message);
         }
     }
 </script>
@@ -77,12 +77,12 @@
         {:else}
             {#each quotations as q}
                 <TableRow>
-                    <TableCell class="font-mono font-medium">{q.quotation_number}</TableCell>
+                    <TableCell class="font-mono font-medium">{q.quotation_no}</TableCell>
                     <TableCell class="text-muted-foreground">{dateFormatter.format(new Date(q.quotation_date))}</TableCell>
                     <TableCell>{q.customer_name || 'Generic Customer'}</TableCell>
-                    <TableCell class="text-right font-mono">{currencyFormatter.format(q.total_amount)}</TableCell>
+                    <TableCell class="text-right font-mono">{currencyFormatter.format(Number(q.total))}</TableCell>
                     <TableCell>
-                        <Badge variant={getStatusVariant(q.status)}>
+                        <Badge variant="outline" class={getStatusColor(q.status)}>
                             {q.status}
                         </Badge>
                     </TableCell>
