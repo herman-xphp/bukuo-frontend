@@ -1,289 +1,366 @@
 <script lang="ts">
 	import { page } from '$app/stores';
     import { authState } from '$lib/stores/auth.svelte';
-	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt, ClipboardList, ArrowLeftRight } from 'lucide-svelte';
+	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt, ClipboardList, ArrowLeftRight, ChevronRight, ChevronDown, Monitor, Briefcase, Calculator, ShieldCheck } from 'lucide-svelte';
 	import { goto } from '$app/navigation';
+    import { hasFeature } from '$lib/config/plans';
 
 	import { cn } from '$lib/utils';
+    import { slide } from 'svelte/transition';
 
 	// Check if user is CASHIER - they have limited access
-	// Check if user is CASHIER - they have limited access
 	let isCashier = $derived(authState.user?.role === 'CASHIER');
+
+    // Menu State
+    let openGroups = $state({
+        purchasing: false,
+        inventory: false,
+        accounting: false,
+        management: false,
+        admin: false,
+        settings: false
+    });
+
+    function toggleGroup(group: keyof typeof openGroups) {
+        openGroups[group] = !openGroups[group];
+    }
 
 	function handleLogout() {
 		authState.token = null;
 		authState.user = null;
 		goto('/login');
 	}
+
+    // Helper for active check in group
+    function isGroupActive(paths: string[]) {
+        return paths.some(p => $page.url.pathname.startsWith(p));
+    }
+
+    // Auto-open group if active
+    $effect(() => {
+         if (isGroupActive(['/purchasing'])) openGroups.purchasing = true;
+         if (isGroupActive(['/inventory', '/products'])) openGroups.inventory = true;
+         if (isGroupActive(['/accounts', '/journals', '/reports', '/closing'])) openGroups.accounting = true;
+         if (isGroupActive(['/assets', '/payroll', '/contacts'])) openGroups.management = true;
+         if (isGroupActive(['/admin'])) openGroups.admin = true;
+         if (isGroupActive(['/settings'])) openGroups.settings = true;
+    });
+
 </script>
 
 <aside
-	class="bg-[var(--glass-bg)] border-border fixed top-0 left-0 z-10 flex h-screen w-[250px] flex-col border-r p-4 backdrop-blur-[var(--glass-blur)]"
+	class="bg-[var(--glass-bg)] border-border fixed top-0 left-0 z-10 flex h-screen w-[250px] flex-col border-r backdrop-blur-[var(--glass-blur)] transition-all duration-300"
 >
-	<div class="mb-8 flex items-center gap-2 px-2">
-		<div class="bg-primary/10 rounded-lg p-2">
-			<span class="text-primary text-xl font-bold">Bukuo</span>
+	<div class="flex h-16 items-center border-b px-6 shrink-0">
+		<div class="bg-primary/10 rounded-lg p-2 mr-3">
+            <div class="h-6 w-6 rounded bg-primary"></div>
 		</div>
+        <span class="text-lg font-bold tracking-tight">Bukuo</span>
 	</div>
 
-	<nav class="flex flex-col gap-1 flex-1">
-		<!-- POS is always visible -->
+	<div class="flex-1 overflow-y-auto py-4 px-3 flex flex-col gap-1 custom-scrollbar">
+		{#if authState.user?.role === 'SUPER_ADMIN'}
+			<!-- Super Admin only sees Administration menu -->
+			<div class="px-2 py-1 text-[10px] font-bold uppercase text-muted-foreground/70 tracking-wider">Platform</div>
+			<a
+				href="/admin/dashboard"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname === '/admin/dashboard'
+						? 'bg-primary/10 text-primary'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<ShieldCheck size={18} class="text-primary" />
+				<span>Platform Stats</span>
+			</a>
+			<a
+				href="/admin/companies"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname.startsWith('/admin/companies')
+						? 'bg-primary/10 text-primary'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<Briefcase size={18} />
+				<span>Client Management</span>
+			</a>
+			<a
+				href="/admin/users"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname === '/admin/users'
+						? 'bg-primary/10 text-primary'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<UsersIcon size={18} />
+				<span>All Users</span>
+			</a>
+			<a
+				href="/admin/logs"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname === '/admin/logs'
+						? 'bg-primary/10 text-primary'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<ClipboardList size={18} />
+				<span>Activity Logs</span>
+			</a>
+			<a
+				href="/admin/security"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname === '/admin/security'
+						? 'bg-primary/10 text-primary'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<Lock size={18} />
+				<span>Security Center</span>
+			</a>
+			<a
+				href="/admin/health"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname === '/admin/health'
+						? 'bg-primary/10 text-primary'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<Monitor size={18} />
+				<span>System Health</span>
+			</a>
+		{:else}
+		<!-- POS is always visible for regular users -->
 		<a
 			href="/pos"
 			class={cn(
 				'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
 				$page.url.pathname.startsWith('/pos')
-					? 'bg-primary text-primary-foreground shadow-sm'
+					? 'bg-primary/10 text-primary'
 					: 'text-muted-foreground hover:bg-muted hover:text-foreground'
 			)}
 		>
-			<ShoppingCart size={18} />
-			<span>POS</span>
+			<Monitor size={18} />
+			<span>POS Terminal</span>
 		</a>
 
 		<!-- Everything below is hidden for CASHIER -->
 		{#if !isCashier}
-			<a
-				href="/dashboard"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname === '/dashboard'
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<LayoutDashboard size={18} />
-				<span>Dashboard</span>
-			</a>
+            <div class="space-y-1">
+                <a
+                    href="/dashboard"
+                    class={cn(
+                        'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                        $page.url.pathname === '/dashboard'
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    )}
+                >
+                    <LayoutDashboard size={18} />
+                    <span>Dashboard</span>
+                </a>
 
-			<a
-				href="/accounts"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/accounts')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<BookOpen size={18} />
-				<span>Accounts</span>
-			</a>
+                <a
+                    href="/sales"
+                    class={cn(
+                        'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                        $page.url.pathname.startsWith('/sales')
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    )}
+                >
+                    <ShoppingCart size={18} />
+                    <span>Sales</span>
+                </a>
 
-			<a
-				href="/journals"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/journals')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<FileText size={18} />
-				<span>Journals</span>
-			</a>
+                <!-- Purchasing Group -->
+                {#if hasFeature(authState.company?.plan, 'purchasing')}
+                <button 
+                    onclick={() => toggleGroup('purchasing')}
+                    class={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
+                        isGroupActive(['/purchasing']) ? "text-foreground" : "text-muted-foreground"
+                    )}
+                >
+                    <div class="flex items-center gap-3">
+                        <ShoppingBag size={18} />
+                        <span>Purchasing</span>
+                    </div>
+                    {#if openGroups.purchasing} <ChevronDown size={14} /> {:else} <ChevronRight size={14} /> {/if}
+                </button>
+                {#if openGroups.purchasing}
+                    <div class="ml-4 space-y-1 border-l pl-2" transition:slide={{ duration: 200, axis: 'y' }}>
+                         <a href="/purchasing/orders" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/purchasing/orders') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Purchase Orders</span>
+                         </a>
+                         <a href="/purchasing/invoices" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/purchasing/invoices') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Bills</span>
+                         </a>
+                    </div>
+                {/if}
+                {/if}
 
-			<div class="px-3 py-2 text-xs font-semibold uppercase text-muted-foreground">
-				Reports
-			</div>
+                <!-- Inventory Group -->
+                {#if hasFeature(authState.company?.plan, 'inventory')}
+                <button 
+                    onclick={() => toggleGroup('inventory')}
+                    class={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
+                        isGroupActive(['/inventory', '/products']) ? "text-foreground" : "text-muted-foreground"
+                    )}
+                >
+                    <div class="flex items-center gap-3">
+                        <Warehouse size={18} />
+                        <span>Inventory</span>
+                    </div>
+                    {#if openGroups.inventory} <ChevronDown size={14} /> {:else} <ChevronRight size={14} /> {/if}
+                </button>
+                {#if openGroups.inventory}
+                    <div class="ml-4 space-y-1 border-l pl-2" transition:slide={{ duration: 200, axis: 'y' }}>
+                         <a href="/inventory" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname === '/inventory' ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Overview</span>
+                         </a>
+                         <a href="/products" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/products') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Products</span>
+                         </a>
+                         <a href="/inventory/transfers" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/inventory/transfers') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Transfers</span>
+                         </a>
+                         <a href="/inventory/opnames" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/inventory/opnames') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Stock Opname</span>
+                         </a>
+                    </div>
+                {/if}
+                {/if}
+                
+                <!-- Accounting Group -->
+                {#if hasFeature(authState.company?.plan, 'accounting')}
+                <button 
+                    onclick={() => toggleGroup('accounting')}
+                    class={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
+                         isGroupActive(['/accounts', '/journals', '/reports', '/closing']) ? "text-foreground" : "text-muted-foreground"
+                    )}
+                >
+                    <div class="flex items-center gap-3">
+                        <Calculator size={18} />
+                        <span>Accounting</span>
+                    </div>
+                    {#if openGroups.accounting} <ChevronDown size={14} /> {:else} <ChevronRight size={14} /> {/if}
+                </button>
+                {#if openGroups.accounting}
+                    <div class="ml-4 space-y-1 border-l pl-2" transition:slide={{ duration: 200, axis: 'y' }}>
+                         <a href="/accounts" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/accounts') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Chart of Accounts</span>
+                         </a>
+                         <a href="/journals" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/journals') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Journals</span>
+                         </a>
+                         
+                         <div class="px-2 py-1 text-[10px] font-bold uppercase text-muted-foreground/70 tracking-wider">Reports</div>
+                         <a href="/reports/trial-balance" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.includes('/trial-balance') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Trial Balance</span>
+                         </a>
+                         <a href="/reports/income-statement" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.includes('/income-statement') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Income Statement</span>
+                         </a>
+                         <a href="/reports/balance-sheet" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.includes('/balance-sheet') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Balance Sheet</span>
+                         </a>
 
-			<a
-				href="/reports/trial-balance"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.includes('/reports/trial-balance')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<PieChart size={18} />
-				<span>Trial Balance</span>
-			</a>
+                         <div class="px-2 py-1 text-[10px] font-bold uppercase text-muted-foreground/70 tracking-wider mt-2">Tools</div>
+                         {#if authState.user?.role !== 'VIEWER'}
+                             <a href="/closing" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/closing') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Period Closing</span>
+                             </a>
+                             <a href="/settings/periods" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/periods') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Periods Setup</span>
+                             </a>
+                         {/if}
+                    </div>
+                {/if}
+                {/if}
 
-			<a
-				href="/reports/income-statement"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.includes('/reports/income-statement')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<PieChart size={18} />
-				<span>Income Statement</span>
-			</a>
+                <!-- Management Group (HR, Assets, Contacts) -->
+                <button 
+                    onclick={() => toggleGroup('management')}
+                    class={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
+                        isGroupActive(['/assets', '/payroll', '/contacts']) ? "text-foreground" : "text-muted-foreground"
+                    )}
+                >
+                    <div class="flex items-center gap-3">
+                        <Briefcase size={18} />
+                        <span>Management</span>
+                    </div>
+                    {#if openGroups.management} <ChevronDown size={14} /> {:else} <ChevronRight size={14} /> {/if}
+                </button>
+                {#if openGroups.management}
+                    <div class="ml-4 space-y-1 border-l pl-2" transition:slide={{ duration: 200, axis: 'y' }}>
+                         <a href="/contacts" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/contacts') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Contacts</span>
+                         </a>
+                         {#if hasFeature(authState.company?.plan, 'payroll')}
+                         <a href="/payroll" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/payroll') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Payroll</span>
+                         </a>
+                         {/if}
+                         {#if hasFeature(authState.company?.plan, 'assets')}
+                         <a href="/assets" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/assets') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Fixed Assets</span>
+                         </a>
+                         {/if}
+                    </div>
+                {/if}
 
-			<a
-				href="/reports/balance-sheet"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.includes('/reports/balance-sheet')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<PieChart size={18} />
-				<span>Balance Sheet</span>
-			</a>
-
-			<div class="px-3 py-2 text-xs font-semibold uppercase text-muted-foreground mt-4">
-				Modules
-			</div>
-
-			<a
-				href="/contacts"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/contacts')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<UsersIcon size={18} />
-				<span>Contacts</span>
-			</a>
-
-			<a
-				href="/products"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/products')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<Package size={18} />
-				<span>Products</span>
-			</a>
-
-			<a
-				href="/inventory"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname === '/inventory'
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<Warehouse size={18} />
-				<span>Inventory</span>
-			</a>
-
-			<a
-				href="/inventory/opnames"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/inventory/opnames')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<ClipboardList size={18} />
-				<span>Stock Opname</span>
-			</a>
-
-			<a
-				href="/inventory/transfers"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/inventory/transfers')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<ArrowLeftRight size={18} />
-				<span>Transfers</span>
-			</a>
-
-			<a
-				href="/purchasing/orders"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/purchasing/orders')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<ShoppingBag size={18} />
-				<span>Purchasing</span>
-			</a>
-
-			<a
-				href="/purchasing/invoices"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/purchasing/invoices')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<Receipt size={18} />
-				<span>Bills</span>
-			</a>
-
-			<a
-				href="/sales"
-				class={cn(
-					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/sales')
-						? 'bg-primary text-primary-foreground shadow-sm'
-						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-				)}
-			>
-				<ShoppingCart size={18} />
-				<span>Sales</span>
-			</a>
-
-			<div class="px-3 py-2 text-xs font-semibold uppercase text-muted-foreground mt-4">
-				Accounting
-			</div>
-
-			{#if authState.user?.role !== 'VIEWER'}
-				<a
-					href="/closing"
-					class={cn(
-						'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-						$page.url.pathname.startsWith('/closing')
-							? 'bg-primary text-primary-foreground shadow-sm'
-							: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-					)}
-				>
-					<Lock size={18} />
-					<span>Closing</span>
-				</a>
-
-				<a
-					href="/settings/periods"
-					class={cn(
-						'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-						$page.url.pathname.startsWith('/settings/periods')
-							? 'bg-primary text-primary-foreground shadow-sm'
-							: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-					)}
-				>
-					<Calendar size={18} />
-					<span>Periods</span>
-				</a>
-			{/if}
-
-			{#if authState.user?.role === 'ADMIN' || authState.user?.role === 'OWNER'}
-				<a
-					href="/settings/users"
-					class={cn(
-						'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-						$page.url.pathname.startsWith('/settings/users')
-							? 'bg-primary text-primary-foreground shadow-sm'
-							: 'text-muted-foreground hover:bg-muted hover:text-foreground'
-					)}
-				>
-					<UsersIcon size={18} />
-					<span>Users</span>
-				</a>
-			{/if}
+                 <!-- Settings Group -->
+                {#if authState.user?.role === 'ADMIN' || authState.user?.role === 'OWNER'}
+                    <button 
+                        onclick={() => toggleGroup('settings')}
+                        class={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
+                             isGroupActive(['/settings/users', '/settings/warehouses']) ? "text-foreground" : "text-muted-foreground"
+                        )}
+                    >
+                        <div class="flex items-center gap-3">
+                            <Settings size={18} />
+                            <span>Settings</span>
+                        </div>
+                        {#if openGroups.settings} <ChevronDown size={14} /> {:else} <ChevronRight size={14} /> {/if}
+                    </button>
+                    {#if openGroups.settings}
+                        <div class="ml-4 space-y-1 border-l pl-2" transition:slide={{ duration: 200, axis: 'y' }}>
+                             <a href="/settings/users" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/users') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Users</span>
+                             </a>
+                             <a href="/settings/warehouses" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/warehouses') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Warehouses</span>
+                             </a>
+                             <a href="/settings/units" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/units') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Units</span>
+                             </a>
+                             <a href="/settings/categories" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/categories') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Categories</span>
+                             </a>
+                             <a href="/settings/audit-logs" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/audit-logs') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Audit Logs</span>
+                             </a>
+                             <a href="/settings/taxes" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/taxes') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Taxes</span>
+                             </a>
+                             <a href="/settings/discounts" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/discounts') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Discounts</span>
+                             </a>
+                        </div>
+                    {/if}
+                {/if}
+            </div>
 		{/if}
-	</nav>
+		{/if}
+	</div>
 
-	<!-- Logout button at bottom -->
-	<div class="border-t pt-4 mt-4">
+	<!-- Logout button at bottom (Fixed) -->
+	<div class="border-t p-3 bg-[var(--glass-bg)] shrink-0">
 		<button
 			onclick={handleLogout}
 			class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
@@ -291,9 +368,5 @@
 			<LogOut size={18} />
 			<span>Logout</span>
 		</button>
-	</div>
-
-	<div class="text-muted-foreground px-2 py-2 text-xs">
-		<p>© 2024 Bukuo Inc.</p>
 	</div>
 </aside>

@@ -5,7 +5,7 @@ export const ENDPOINTS = {
 		ME: '/api/me',
         UPDATE_PROFILE: '/api/users/profile',
         CHANGE_PASSWORD: '/api/users/change-password',
-        UNLOCK: '/auth/unlock'
+        UNLOCK: '/api/auth/unlock'
 	},
 	ACCOUNTS: {
 		LIST: '/api/accounts',
@@ -21,20 +21,6 @@ export const ENDPOINTS = {
 		UPDATE: (id: string) => `/api/periods/${id}`,
 		DELETE: (id: string) => `/api/periods/${id}`
 	},
-	JOURNALS: {
-		LIST: '/api/journals',
-		CREATE: '/api/journals',
-		GET: (id: string) => `/api/journals/${id}`,
-		UPDATE: (id: string) => `/api/journals/${id}`,
-		DELETE: (id: string) => `/api/journals/${id}`,
-		PENDING: '/api/journals/pending',
-		SUBMIT: (id: string) => `/api/journals/${id}/submit`,
-		APPROVE: (id: string) => `/api/journals/${id}/approve`,
-		REJECT: (id: string) => `/api/journals/${id}/reject`,
-		REVERSE: (id: string) => `/api/journals/${id}/reverse`,
-		POST: (id: string) => `/api/journals/${id}/post`
-	},
-
 	REPORTS: {
 		TRIAL_BALANCE: '/api/reports/trial-balance',
 		INCOME_STATEMENT: '/api/reports/income-statement',
@@ -48,6 +34,18 @@ export const ENDPOINTS = {
 	},
 	OPENING_BALANCE: {
 		TEMPLATE: '/api/opening-balance/template'
+	},
+	JOURNALS: {
+		LIST: '/api/journals',
+		PENDING: '/api/journals/pending',
+		CREATE: '/api/journals',
+		GET: (id: string) => `/api/journals/${id}`,
+		UPDATE: (id: string) => `/api/journals/${id}`,
+		SUBMIT: (id: string) => `/api/journals/${id}/submit`,
+		APPROVE: (id: string) => `/api/journals/${id}/approve`,
+		REJECT: (id: string) => `/api/journals/${id}/reject`,
+		POST: (id: string) => `/api/journals/${id}/post`,
+		REVERSE: (id: string) => `/api/journals/${id}/reverse`
 	},
 	USERS: {
 		LIST: '/api/users',
@@ -137,8 +135,8 @@ export const ENDPOINTS = {
 		INVOICES: '/api/sales/invoices',
 		GET_INVOICE: (id: string) => `/api/sales/invoices/${id}`,
 		VOID_INVOICE: (id: string) => `/api/sales/invoices/${id}/void`,
-		ORDERS: '/api/sales/orders',
-		QUOTATIONS: '/api/sales/quotations',
+		ORDERS: '/api/orders',
+		QUOTATIONS: '/api/quotations',
 		CREATE_INVOICE: '/api/sales/invoices'
 	},
 	AUDIT: {
@@ -163,6 +161,18 @@ export const ENDPOINTS = {
 		CREATE_CATEGORY: '/api/assets/categories',
 		DEPRECIATION: '/api/assets/depreciation',
 		DISPOSE: (id: string) => `/api/assets/${id}/dispose`
+	},
+    TAX: {
+        RATES: '/api/tax/rates',
+        GET_RATE: (id: string) => `/api/tax/rates/${id}`,
+        DELETE_RATE: (id: string) => `/api/tax/rates/${id}`,
+    },
+	DISCOUNTS: {
+		LIST: '/api/discounts',
+		GET: (id: string) => `/api/discounts/${id}`,
+		CREATE: '/api/discounts',
+		UPDATE: (id: string) => `/api/discounts/${id}`,
+		DELETE: (id: string) => `/api/discounts/${id}`
 	},
 	UPLOAD: '/api/upload'
 };

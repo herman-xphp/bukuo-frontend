@@ -5,6 +5,7 @@ function createAuth() {
 	let _token = $state<string | null>(browser ? localStorage.getItem('token') : null);
 	let _user = $state<User | null>(browser ? JSON.parse(localStorage.getItem('user') || 'null') : null);
 	let _company = $state<Company | null>(browser ? JSON.parse(localStorage.getItem('company') || 'null') : null);
+	let _adminToken = $state<string | null>(browser ? localStorage.getItem('admin_backup_token') : null);
 
 	return {
 		get token() { return _token; },
@@ -30,7 +31,16 @@ function createAuth() {
 				if (value) localStorage.setItem('company', JSON.stringify(value));
 				else localStorage.removeItem('company');
 			}
-		}
+		},
+		get adminToken() { return _adminToken; },
+		set adminToken(value: string | null) {
+			_adminToken = value;
+			if (browser) {
+				if (value) localStorage.setItem('admin_backup_token', value);
+				else localStorage.removeItem('admin_backup_token');
+			}
+		},
+		get isImpersonating() { return !!_adminToken; }
 	};
 }
 

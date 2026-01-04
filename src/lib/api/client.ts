@@ -39,6 +39,14 @@ export async function client<T = unknown>(endpoint: string, options: FetchOption
 		// Only redirect if we are in the browser
 		authState.token = null;
 		authState.user = null;
+        // Import lockStore dynamically to avoid circular dependency if possible, or static if safe.
+        // Static import is better if no circular dependency chain.
+        // client -> auth.svelte (ok)
+        // lock.ts -> ? (ok)
+        // Let's use dynamic import just to be safe and clean since reset is rare.
+        const { lockStore } = await import('$lib/stores/lock');
+        lockStore.reset();
+
 		const { goto: navigate } = await import('$app/navigation');
 		await navigate('/login');
 		throw new Error('Unauthorized');

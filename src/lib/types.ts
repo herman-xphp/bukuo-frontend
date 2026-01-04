@@ -65,7 +65,7 @@ export interface RegisterData {
 
 export type RegisterRequest = RegisterData;
 
-export type UserRole = 'OWNER' | 'ADMIN' | 'ACCOUNTANT' | 'VIEWER' | 'CASHIER';
+export type UserRole = 'SUPER_ADMIN' | 'OWNER' | 'ADMIN' | 'ACCOUNTANT' | 'VIEWER' | 'CASHIER';
 
 export interface Company {
     id: string;
@@ -78,6 +78,7 @@ export interface Company {
     plan: string;
     trial_ends_at?: string;
     onboarded: boolean;
+    suspended_at?: string;
     created_at: string;
     updated_at: string;
 }
@@ -91,8 +92,26 @@ export interface User {
     is_active: boolean;
     company_id: string;
     company_name?: string;
+    locked_until?: string | null;
+    failed_attempts?: number;
     created_at?: string;
     updated_at?: string;
+}
+
+export interface AuditLog {
+    id: string;
+    company_id: string;
+    user_id: string;
+    user_email: string;
+    action: string;
+    entity_type: string;
+    entity_id: string;
+    description: string;
+    old_value?: string;
+    new_value?: string;
+    ip_address?: string;
+    user_agent?: string;
+    created_at: string;
 }
 
 export interface UpdateProfileRequest {
@@ -247,34 +266,50 @@ export interface InventoryTransaction {
 
 export interface SalesOrder {
     id: string;
-    order_number: string;
+    order_no: string;
     customer_id: string;
     customer_name: string;
     order_date: string;
-    status: 'DRAFT' | 'CONFIRMED' | 'SHIPPED' | 'CANCELLED';
-    total_amount: number;
+    status: 'DRAFT' | 'CONFIRMED' | 'SHIPPED' | 'CANCELLED' | 'COMPLETED';
+    total: number;
 }
 
 export interface SalesQuotation {
     id: string;
-    quotation_number: string;
+    quotation_no: string;
     customer_id: string;
     customer_name: string;
     quotation_date: string;
     valid_until: string;
     status: 'DRAFT' | 'SENT' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
-    total_amount: number;
+    total: number;
+}
+
+export interface InvoiceLine {
+    id: string;
+    product_id: string;
+    product?: Product; // Populated
+    quantity: number;
+    unit_price: number;
+    total: number;
 }
 
 export interface Invoice {
     id: string;
-    invoice_number: string;
-    date: string;
+    invoice_no: string; // Changed from invoice_number
+    invoice_date: string; // Changed from date
     due_date: string;
     customer_id: string;
     customer_name: string;
-    total_amount: number;
+    total: number; // Changed from total_amount
     status: 'DRAFT' | 'PENDING' | 'PAID' | 'PARTIAL' | 'OVERDUE' | 'CANCELLED';
+    
+    // Legacy mapping (optional for type safety if needed temporarily)
+    invoice_number?: string;
+    date?: string;
+    total_amount?: number;
+    lines?: InvoiceLine[]; // Added lines for detail view
+    customer?: Contact; // Added customer for detail view
 }
 
 
@@ -288,16 +323,16 @@ export interface ApiResponse<T> {
 export interface CreateInvoiceItem {
     product_id: string;
     quantity: number;
-    price: number;
+    unit_price: number;
 }
 
 export interface CreateInvoiceRequest {
     customer_id: string;
+    invoice_no?: string;
     invoice_date: string;
     due_date: string;
     items: CreateInvoiceItem[];
     notes?: string;
-    reference_no?: string;
 }
 
 export interface CreatePurchaseOrderItem {
@@ -311,6 +346,41 @@ export interface CreatePurchaseOrderRequest {
     order_date: string;
     items: CreatePurchaseOrderItem[];
     notes?: string;
+}
+
+export interface CreateQuotationItem {
+    product_id: string;
+    quantity: number;
+    unit_price: number;
+    description?: string;
+    discount_pct?: number;
+    tax_pct?: number;
+}
+
+export interface CreateQuotationRequest {
+    customer_id: string;
+    quotation_date: string;
+    valid_until: string;
+    notes?: string;
+    lines: CreateQuotationItem[];
+}
+
+export interface CreateOrderItem {
+    product_id: string;
+    quantity: number;
+    unit_price: number;
+    description?: string;
+    discount_pct?: number;
+    tax_pct?: number;
+}
+
+export interface CreateOrderRequest {
+    customer_id: string;
+    quotation_id?: string;
+    order_date: string;
+    delivery_date?: string;
+    notes?: string;
+    lines: CreateOrderItem[];
 }
 
 export interface CreatePurchaseInvoiceRequest {
@@ -373,4 +443,30 @@ export interface CreateTransferRequest {
     transfer_date: string;
     notes?: string;
     lines: CreateTransferItem[];
+}
+export interface TaxRate {
+    id: string;
+    name: string;
+    code: string;
+    type: 'VAT' | 'INCOME' | 'LUXURY' | 'WITHHOLD';
+    rate: number;
+    sales_account_id: string;
+    purchase_account_id: string;
+    description?: string;
+    created_at: string;
+}
+
+export interface Discount {
+	id: string;
+	company_id: string;
+	name: string;
+	code: string;
+	type: 'PERCENTAGE' | 'FIXED';
+	value: number;
+	start_date?: string;
+	end_date?: string;
+	min_purchase_amount: number;
+	is_active: boolean;
+	created_at: string;
+	updated_at: string;
 }

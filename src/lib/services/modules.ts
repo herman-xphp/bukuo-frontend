@@ -11,28 +11,38 @@ import type {
     Invoice,
     SalesOrder,
     SalesQuotation,
+    CreateQuotationRequest,
+    CreateOrderRequest,
     CreateInvoiceRequest,
-    ListParams
+    ListParams,
+    TaxRate,
+    Discount
 } from '$lib/types';
 
 // Export services from dedicated files
 export { inventoryService } from './inventory';
 export { purchasingService } from './purchasing';
+export { accountsService } from './accounts';
 
 export const salesService = {
     listInvoices: async () => client<ApiResponse<Invoice[]>>(ENDPOINTS.SALES.INVOICES),
     listOrders: async () => client<ApiResponse<SalesOrder[]>>(ENDPOINTS.SALES.ORDERS),
+    createOrder: async (data: CreateOrderRequest) => client(ENDPOINTS.SALES.ORDERS, { method: 'POST', body: JSON.stringify(data) }),
     listQuotations: async () => client<ApiResponse<SalesQuotation[]>>(ENDPOINTS.SALES.QUOTATIONS),
+    createQuotation: async (data: CreateQuotationRequest) => client(ENDPOINTS.SALES.QUOTATIONS, { method: 'POST', body: JSON.stringify(data) }),
     createInvoice: async (data: CreateInvoiceRequest) => client(ENDPOINTS.SALES.CREATE_INVOICE, { method: 'POST', body: JSON.stringify(data) }),
     getInvoice: async (id: string) => client<ApiResponse<Invoice>>(ENDPOINTS.SALES.GET_INVOICE(id)),
     voidInvoice: async (id: string) => client(ENDPOINTS.SALES.VOID_INVOICE(id), { method: 'POST' }),
     
     // Quotations
+    getQuotation: async (id: string) => client<ApiResponse<SalesQuotation>>(ENDPOINTS.SALES.QUOTATIONS + `/${id}`),
     acceptQuotation: async (id: string) => client(ENDPOINTS.SALES.QUOTATIONS + `/${id}/accept`, { method: 'POST' }),
+    rejectQuotation: async (id: string) => client(ENDPOINTS.SALES.QUOTATIONS + `/${id}/reject`, { method: 'POST' }),
     sendQuotation: async (id: string) => client(ENDPOINTS.SALES.QUOTATIONS + `/${id}/send`, { method: 'POST' }),
     deleteQuotation: async (id: string) => client(ENDPOINTS.SALES.QUOTATIONS + `/${id}`, { method: 'DELETE' }),
 
     // Orders
+    getOrder: async (id: string) => client<ApiResponse<SalesOrder>>(ENDPOINTS.SALES.ORDERS + `/${id}`),
     confirmOrder: async (id: string) => client(ENDPOINTS.SALES.ORDERS + `/${id}/confirm`, { method: 'POST' }),
     cancelOrder: async (id: string) => client(ENDPOINTS.SALES.ORDERS + `/${id}/cancel`, { method: 'POST' })
 };
@@ -58,6 +68,16 @@ export const productsService = {
 };
 
 export const commonService = {
+    discounts: {
+        list: async (params?: ListParams) => {
+            const query = params ? '?' + new URLSearchParams(params as Record<string, string>).toString() : '';
+            return client<ApiResponse<Discount[]>>(ENDPOINTS.DISCOUNTS.LIST + query);
+        },
+        get: async (id: string) => client<ApiResponse<Discount>>(ENDPOINTS.DISCOUNTS.GET(id)),
+        create: async (data: Partial<Discount>) => client<ApiResponse<Discount>>(ENDPOINTS.DISCOUNTS.CREATE, { method: 'POST', body: JSON.stringify(data) }),
+        update: async (id: string, data: Partial<Discount>) => client<ApiResponse<Discount>>(ENDPOINTS.DISCOUNTS.UPDATE(id), { method: 'PUT', body: JSON.stringify(data) }),
+        delete: async (id: string) => client(ENDPOINTS.DISCOUNTS.DELETE(id), { method: 'DELETE' }),
+    },
     units: {
         list: async () => client<ApiResponse<Unit[]>>(ENDPOINTS.UNITS.LIST),
         create: async (data: Partial<Unit>) => client(ENDPOINTS.UNITS.CREATE, { method: 'POST', body: JSON.stringify(data) }),
@@ -77,6 +97,11 @@ export const commonService = {
         list: async () => client<ApiResponse<Currency[]>>(ENDPOINTS.CURRENCIES.LIST),
         create: async (data: Partial<Currency>) => client(ENDPOINTS.CURRENCIES.CREATE, { method: 'POST', body: JSON.stringify(data) }),
         delete: async (id: string) => client(ENDPOINTS.CURRENCIES.DELETE(id), { method: 'DELETE' })
+    },
+    taxes: {
+        list: async () => client<ApiResponse<TaxRate[]>>(ENDPOINTS.TAX.RATES),
+        create: async (data: Partial<TaxRate>) => client(ENDPOINTS.TAX.RATES, { method: 'POST', body: JSON.stringify(data) }),
+        delete: async (id: string) => client(ENDPOINTS.TAX.DELETE_RATE(id), { method: 'DELETE' })
     }
 };
 
