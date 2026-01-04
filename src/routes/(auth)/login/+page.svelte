@@ -54,6 +54,7 @@
 
 			authState.token = res.token;
 			authState.user = res.user;
+			authState.company = res.company;
 
 			// Redirect based on role
 			if (res.user?.role === 'CASHIER') {

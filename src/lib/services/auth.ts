@@ -1,12 +1,13 @@
 
 import { client } from '$lib/api/client';
 import { ENDPOINTS } from '$lib/api/endpoints';
-import type { LoginCredentials, User, ApiResponse, RegisterRequest, UpdateProfileRequest, ChangePasswordRequest } from '$lib/types';
+import type { LoginCredentials, User, Company, ApiResponse, RegisterRequest, UpdateProfileRequest, ChangePasswordRequest } from '$lib/types';
 
 interface LoginResponse {
     token: string;
-    refresh_token: string; // Assuming standard OAuth/JWT pair
+    refresh_token: string;
     user: User;
+    company: Company;
 }
 
 export const authService = {

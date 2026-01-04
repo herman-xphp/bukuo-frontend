@@ -67,6 +67,21 @@ export type RegisterRequest = RegisterData;
 
 export type UserRole = 'OWNER' | 'ADMIN' | 'ACCOUNTANT' | 'VIEWER' | 'CASHIER';
 
+export interface Company {
+    id: string;
+    name: string;
+    tax_id?: string;
+    address?: string;
+    phone?: string;
+    email?: string;
+    fiscal_year_start: number;
+    plan: string;
+    trial_ends_at?: string;
+    onboarded: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface User {
     id: string;
     name: string;
@@ -74,7 +89,7 @@ export interface User {
     profile_picture?: string;
     role: UserRole;
     is_active: boolean;
-    company_name?: string;
+    company_id: string;
     created_at?: string;
     updated_at?: string;
 }

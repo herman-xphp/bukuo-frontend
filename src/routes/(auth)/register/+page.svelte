@@ -71,6 +71,7 @@
 
 			authState.token = res.token;
 			authState.user = res.user;
+			authState.company = res.company;
 
 			goto('/dashboard');
 		} catch (err: any) {

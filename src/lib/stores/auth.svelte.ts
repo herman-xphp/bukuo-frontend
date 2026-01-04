@@ -1,10 +1,10 @@
-
 import { browser } from '$app/environment';
-import type { User } from '$lib/types';
+import type { User, Company } from '$lib/types';
 
 function createAuth() {
 	let _token = $state<string | null>(browser ? localStorage.getItem('token') : null);
 	let _user = $state<User | null>(browser ? JSON.parse(localStorage.getItem('user') || 'null') : null);
+	let _company = $state<Company | null>(browser ? JSON.parse(localStorage.getItem('company') || 'null') : null);
 
 	return {
 		get token() { return _token; },
@@ -21,6 +21,14 @@ function createAuth() {
 			if (browser) {
 				if (value) localStorage.setItem('user', JSON.stringify(value));
 				else localStorage.removeItem('user');
+			}
+		},
+		get company() { return _company; },
+		set company(value: Company | null) {
+			_company = value;
+			if (browser) {
+				if (value) localStorage.setItem('company', JSON.stringify(value));
+				else localStorage.removeItem('company');
 			}
 		}
 	};
