@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
     import { user } from '$lib/stores/auth';
-	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt } from 'lucide-svelte';
+	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt, ClipboardList, ArrowLeftRight } from 'lucide-svelte';
 	import { token } from '$lib/stores/auth';
 	import { goto } from '$app/navigation';
 
@@ -159,13 +159,39 @@
 				href="/inventory"
 				class={cn(
 					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-					$page.url.pathname.startsWith('/inventory')
+					$page.url.pathname === '/inventory'
 						? 'bg-primary text-primary-foreground shadow-sm'
 						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
 				)}
 			>
 				<Warehouse size={18} />
 				<span>Inventory</span>
+			</a>
+
+			<a
+				href="/inventory/opnames"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname.startsWith('/inventory/opnames')
+						? 'bg-primary text-primary-foreground shadow-sm'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<ClipboardList size={18} />
+				<span>Stock Opname</span>
+			</a>
+
+			<a
+				href="/inventory/transfers"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname.startsWith('/inventory/transfers')
+						? 'bg-primary text-primary-foreground shadow-sm'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<ArrowLeftRight size={18} />
+				<span>Transfers</span>
 			</a>
 
 			<a

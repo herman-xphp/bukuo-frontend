@@ -63,8 +63,8 @@
 				password: formData.password
 			});
 
-			token.set(res.data.token);
-			user.set(res.data.user);
+			token.set(res.token);
+			user.set(res.user);
 
 			goto('/dashboard');
 		} catch (err: any) {

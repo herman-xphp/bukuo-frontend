@@ -8,8 +8,6 @@ import type {
     Product, 
     Warehouse, 
     Currency,
-    InventoryItem,
-    InventoryTransaction,
     Invoice,
     SalesOrder,
     SalesQuotation,
@@ -17,14 +15,8 @@ import type {
     ListParams
 } from '$lib/types';
 
-export const inventoryService = {
-    listStock: async () => client<ApiResponse<InventoryItem[]>>(ENDPOINTS.INVENTORY.STOCK),
-    listTransactions: async () => client<ApiResponse<InventoryTransaction[]>>(ENDPOINTS.INVENTORY.TRANSACTIONS),
-    stockIn: async (data: { transaction_no: string; product_id: string; warehouse_id: string; quantity: number | string; notes?: string; unit_cost?: number | string }) => 
-        client(ENDPOINTS.INVENTORY.STOCK_IN, { method: 'POST', body: JSON.stringify(data) }),
-    stockOut: async (data: { transaction_no: string; product_id: string; warehouse_id: string; quantity: number | string; notes?: string }) => 
-        client(ENDPOINTS.INVENTORY.STOCK_OUT, { method: 'POST', body: JSON.stringify(data) })
-};
+// Export inventory service from dedicated file
+export { inventoryService } from './inventory';
 
 export const salesService = {
     listInvoices: async () => client<ApiResponse<Invoice[]>>(ENDPOINTS.SALES.INVOICES),

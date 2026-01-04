@@ -269,3 +269,54 @@ export interface CreatePurchaseInvoiceRequest {
 }
 
 export type ListParams = Record<string, string | number | boolean | undefined>;
+// Stock Opname
+export interface StockOpname {
+    id: string;
+    opname_no: string;
+    warehouse_id: string;
+    warehouse_name?: string; // If joined
+    opname_date: string;
+    status: 'DRAFT' | 'APPROVED' | 'REJECTED';
+    notes?: string;
+    created_at: string;
+}
+
+export interface CreateOpnameItem {
+    product_id: string;
+    actual_qty: number;
+    notes?: string;
+}
+
+export interface CreateOpnameRequest {
+    warehouse_id: string;
+    opname_date: string;
+    notes?: string;
+    lines: CreateOpnameItem[];
+}
+
+// Stock Transfer
+export interface StockTransfer {
+    id: string;
+    transfer_no: string;
+    from_warehouse_id: string;
+    to_warehouse_id: string;
+    from_warehouse_name?: string;
+    to_warehouse_name?: string;
+    transfer_date: string;
+    status: 'DRAFT' | 'APPROVED' | 'REJECTED';
+    notes?: string;
+    created_at: string;
+}
+
+export interface CreateTransferItem {
+    product_id: string;
+    quantity: number;
+}
+
+export interface CreateTransferRequest {
+    from_warehouse_id: string;
+    to_warehouse_id: string;
+    transfer_date: string;
+    notes?: string;
+    lines: CreateTransferItem[];
+}

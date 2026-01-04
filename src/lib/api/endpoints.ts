@@ -2,7 +2,9 @@ export const ENDPOINTS = {
 	AUTH: {
 		LOGIN: '/auth/login',
 		REGISTER: '/auth/register',
-		ME: '/api/me'
+		ME: '/api/me',
+        UPDATE_PROFILE: '/api/users/profile',
+        CHANGE_PASSWORD: '/api/users/change-password'
 	},
 	ACCOUNTS: {
 		LIST: '/api/accounts',
@@ -110,7 +112,15 @@ export const ENDPOINTS = {
 		STOCK: '/api/inventory/stock',
 		TRANSACTIONS: '/api/inventory/transactions',
 		STOCK_IN: '/api/inventory/stock-in',
-		STOCK_OUT: '/api/inventory/stock-out'
+		STOCK_OUT: '/api/inventory/stock-out',
+        OPNAMES: '/api/inventory/opnames',
+        GET_OPNAME: (id: string) => `/api/inventory/opnames/${id}`,
+        CREATE_OPNAME: '/api/inventory/opnames',
+        APPROVE_OPNAME: (id: string) => `/api/inventory/opnames/${id}/approve`,
+        TRANSFERS: '/api/inventory/transfers',
+        GET_TRANSFER: (id: string) => `/api/inventory/transfers/${id}`,
+        CREATE_TRANSFER: '/api/inventory/transfers',
+        APPROVE_TRANSFER: (id: string) => `/api/inventory/transfers/${id}/approve`
 	},
 	PURCHASING: {
 		ORDERS: '/api/purchasing/orders',
