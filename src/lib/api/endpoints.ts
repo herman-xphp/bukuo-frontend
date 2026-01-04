@@ -141,5 +141,10 @@ export const ENDPOINTS = {
 		QUOTATIONS: '/api/sales/quotations',
 		CREATE_INVOICE: '/api/sales/invoices'
 	},
+	AUDIT: {
+		LIST: '/api/audit/logs',
+		RANGE: '/api/audit/range',
+		SUMMARY: '/api/audit/summary'
+	},
 	UPLOAD: '/api/upload'
 };
