@@ -18,7 +18,7 @@
 {#if $token}
 
 
-	<div class="bg-muted/10 min-h-screen">
+	<div class="bg-background min-h-screen">
 		<Sidebar />
 		<div class="flex min-h-screen flex-col pl-[250px]">
 			<Header />

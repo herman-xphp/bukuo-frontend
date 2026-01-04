@@ -18,7 +18,7 @@
 </script>
 
 <aside
-	class="bg-card border-border fixed top-0 left-0 z-10 flex h-screen w-[250px] flex-col border-r p-4"
+	class="bg-[var(--glass-bg)] border-border fixed top-0 left-0 z-10 flex h-screen w-[250px] flex-col border-r p-4 backdrop-blur-[var(--glass-blur)]"
 >
 	<div class="mb-8 flex items-center gap-2 px-2">
 		<div class="bg-primary/10 rounded-lg p-2">

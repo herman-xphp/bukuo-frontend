@@ -3,8 +3,9 @@
 
 	import { goto } from '$app/navigation';
 	import { Button } from '$lib/components/ui/button';
-	import { ChevronDown, User as UserIcon, LogOut, Settings } from 'lucide-svelte'; // Import Lock icon
+	import { ChevronDown, User as UserIcon, LogOut, Settings, Sun, Moon } from 'lucide-svelte'; // Import Sun/Moon
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import { theme } from '$lib/stores/ui';
 	import { Badge } from '$lib/components/ui/badge';
 
 	const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
@@ -13,6 +14,10 @@
 		token.set(null);
 		user.set(null);
 		goto('/login');
+	}
+
+	function toggleTheme() {
+		theme.update((t) => (t === 'dark' ? 'light' : 'dark'));
 	}
 
 
@@ -49,12 +54,20 @@
 </script>
 
 <header
-	class="bg-background border-border sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b px-8"
+	class="bg-[var(--glass-bg)] border-border sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b px-8 backdrop-blur-[var(--glass-blur)]"
 >
 	<div class="flex items-center gap-4 text-sm font-medium">
 		{#if $user?.company_name}
 			<span class="text-foreground font-bold">{$user.company_name}</span>
 		{/if}
+		
+		<Button variant="ghost" size="icon" onclick={toggleTheme} class="rounded-full">
+			{#if $theme === 'dark'}
+				<Sun size={18} class="text-amber-400" />
+			{:else}
+				<Moon size={18} class="text-slate-700" />
+			{/if}
+		</Button>
 	</div>
 
 	<DropdownMenu.Root>
