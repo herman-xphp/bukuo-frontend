@@ -112,6 +112,15 @@ export const ENDPOINTS = {
 		STOCK_IN: '/api/inventory/stock-in',
 		STOCK_OUT: '/api/inventory/stock-out'
 	},
+	PURCHASING: {
+		ORDERS: '/api/purchasing/orders',
+		GET_ORDER: (id: string) => `/api/purchasing/orders/${id}`,
+		CREATE_ORDER: '/api/purchasing/orders',
+		APPROVE_ORDER: (id: string) => `/api/purchasing/orders/${id}/approve`,
+		INVOICES: '/api/purchasing/invoices',
+		GET_INVOICE: (id: string) => `/api/purchasing/invoices/${id}`,
+		CREATE_INVOICE: '/api/purchasing/invoices'
+	},
 	SALES: {
 		INVOICES: '/api/sales/invoices',
 		GET_INVOICE: (id: string) => `/api/sales/invoices/${id}`,

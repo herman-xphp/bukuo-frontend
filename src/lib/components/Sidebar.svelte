@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
     import { user } from '$lib/stores/auth';
-	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut } from 'lucide-svelte';
+	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt } from 'lucide-svelte';
 	import { token } from '$lib/stores/auth';
 	import { goto } from '$app/navigation';
 
@@ -166,6 +166,32 @@
 			>
 				<Warehouse size={18} />
 				<span>Inventory</span>
+			</a>
+
+			<a
+				href="/purchasing/orders"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname.startsWith('/purchasing/orders')
+						? 'bg-primary text-primary-foreground shadow-sm'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<ShoppingBag size={18} />
+				<span>Purchasing</span>
+			</a>
+
+			<a
+				href="/purchasing/invoices"
+				class={cn(
+					'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+					$page.url.pathname.startsWith('/purchasing/invoices')
+						? 'bg-primary text-primary-foreground shadow-sm'
+						: 'text-muted-foreground hover:bg-muted hover:text-foreground'
+				)}
+			>
+				<Receipt size={18} />
+				<span>Bills</span>
 			</a>
 
 			<a

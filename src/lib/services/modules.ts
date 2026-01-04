@@ -28,20 +28,26 @@ export const salesService = {
     listInvoices: async () => client<ApiResponse<Invoice[]>>(ENDPOINTS.SALES.INVOICES),
     listOrders: async () => client<ApiResponse<SalesOrder[]>>(ENDPOINTS.SALES.ORDERS),
     listQuotations: async () => client<ApiResponse<SalesQuotation[]>>(ENDPOINTS.SALES.QUOTATIONS),
-    createInvoice: async (data: Partial<Invoice>) => client(ENDPOINTS.SALES.CREATE_INVOICE, { method: 'POST', body: JSON.stringify(data) }),
+    createInvoice: async (data: any) => client(ENDPOINTS.SALES.CREATE_INVOICE, { method: 'POST', body: JSON.stringify(data) }),
     getInvoice: async (id: string) => client<ApiResponse<Invoice>>(ENDPOINTS.SALES.GET_INVOICE(id)),
     voidInvoice: async (id: string) => client(ENDPOINTS.SALES.VOID_INVOICE(id), { method: 'POST' })
 };
 
 export const contactsService = {
-    list: async () => client<ApiResponse<Contact[]>>(ENDPOINTS.CONTACTS.LIST),
+    list: async (params?: Record<string, any>) => {
+        const query = params ? '?' + new URLSearchParams(params).toString() : '';
+        return client<ApiResponse<Contact[]>>(ENDPOINTS.CONTACTS.LIST + query);
+    },
     create: async (data: Partial<Contact>) => client(ENDPOINTS.CONTACTS.CREATE, { method: 'POST', body: JSON.stringify(data) }),
     update: async (id: string, data: Partial<Contact>) => client(ENDPOINTS.CONTACTS.UPDATE(id), { method: 'PUT', body: JSON.stringify(data) }),
     delete: async (id: string) => client(ENDPOINTS.CONTACTS.DELETE(id), { method: 'DELETE' })
 };
 
 export const productsService = {
-    list: async () => client<ApiResponse<Product[]>>(ENDPOINTS.PRODUCTS.LIST),
+    list: async (params?: Record<string, any>) => {
+        const query = params ? '?' + new URLSearchParams(params).toString() : '';
+        return client<ApiResponse<Product[]>>(ENDPOINTS.PRODUCTS.LIST + query);
+    },
     create: async (data: Partial<Product>) => client(ENDPOINTS.PRODUCTS.CREATE, { method: 'POST', body: JSON.stringify(data) }),
     update: async (id: string, data: Partial<Product>) => client(ENDPOINTS.PRODUCTS.UPDATE(id), { method: 'PUT', body: JSON.stringify(data) }),
     delete: async (id: string) => client(ENDPOINTS.PRODUCTS.DELETE(id), { method: 'DELETE' })

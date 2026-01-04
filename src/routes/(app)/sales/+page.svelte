@@ -115,7 +115,7 @@
             <h2 class="text-3xl font-bold tracking-tight">Sales</h2>
             <p class="text-muted-foreground">Manage invoices and revenue</p>
         </div>
-        <Button class="gap-2">
+        <Button class="gap-2" href="/sales/create">
             <Plus size={16} /> Create Invoice
         </Button>
     </div>
