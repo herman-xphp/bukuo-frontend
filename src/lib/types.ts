@@ -142,6 +142,8 @@ export interface DashboardStats {
     net_income: number;
     active_accounts: number;
     recent_journals: Journal[];
+    revenue_growth: number;
+    active_account_growth: number;
     sales_trend?: SalesTrendItem[];
     expense_breakdown?: ExpenseBreakdownItem[];
     cash_flow_trend?: CashFlowTrendItem[];

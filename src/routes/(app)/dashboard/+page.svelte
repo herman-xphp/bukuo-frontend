@@ -4,6 +4,7 @@
 	import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '$lib/components/ui/card';
     import { reportsService } from '$lib/services/reports';
     import { onMount } from 'svelte';
+    import { Button } from '$lib/components/ui/button';
     import { Loader2, TrendingUp, TrendingDown, Users, FileText, ArrowUpRight, ArrowDownRight } from 'lucide-svelte';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
     import { Badge } from '$lib/components/ui/badge';
@@ -19,12 +20,19 @@
     const currencyFormatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' });
     const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 
-    onMount(async () => {
+    onMount(() => {
         if (authState.user?.role === 'CASHIER') {
             goto('/pos');
             return;
         }
 
+        refreshData();
+
+        const interval = setInterval(refreshData, 60000); // Refresh every minute
+        return () => clearInterval(interval);
+    });
+
+    async function refreshData() {
         try {
             const res = await reportsService.dashboard();
             stats = res.data;
@@ -34,7 +42,7 @@
         } finally {
             loading = false;
         }
-    });
+    }
 
     function getStatusVariant(status: string) {
         switch (status) {
@@ -52,8 +60,16 @@
 	<div class="flex items-center justify-between">
 		<div>
 			<h2 class="text-3xl font-bold tracking-tight">Dashboard</h2>
-			<p class="text-muted-foreground">Welcome back, {authState.user?.name}</p>
+			<div class="flex items-center gap-2">
+                 <p class="text-muted-foreground">Welcome back, {authState.user?.name}</p>
+                 <span class="inline-flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
+                 <span class="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Real-time Data Active</span>
+            </div>
 		</div>
+        <Button variant="outline" size="sm" onclick={refreshData} disabled={loading} class="gap-2 rounded-xl">
+            <Loader2 class="h-4 w-4 {loading ? 'animate-spin' : ''}" />
+            Refresh
+        </Button>
 	</div>
 
     {#if loading}
@@ -74,7 +90,12 @@
                 </CardHeader>
                 <CardContent>
                     <div class="text-2xl font-bold">{currencyFormatter.format(stats.total_revenue)}</div>
-                    <p class="text-muted-foreground text-xs">This month</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        <span class={stats.revenue_growth >= 0 ? "text-green-600 font-bold text-xs" : "text-red-600 font-bold text-xs"}>
+                             {stats.revenue_growth >= 0 ? '+' : ''}{stats.revenue_growth.toFixed(1)}%
+                        </span>
+                        <span class="text-muted-foreground text-xs text-nowrap">vs bulan lalu</span>
+                    </div>
                 </CardContent>
             </Card>
 
@@ -86,7 +107,9 @@
                 </CardHeader>
                 <CardContent>
                     <div class="text-2xl font-bold">{currencyFormatter.format(stats.total_expenses)}</div>
-                    <p class="text-muted-foreground text-xs">This month</p>
+                    <div class="flex items-center gap-1 mt-1">
+                         <span class="text-muted-foreground text-xs text-nowrap">Pengeluaran operasional bulan ini</span>
+                    </div>
                 </CardContent>
             </Card>
 
@@ -116,7 +139,14 @@
                 </CardHeader>
                 <CardContent>
                     <div class="text-2xl font-bold">{stats.active_accounts}</div>
-                    <p class="text-muted-foreground text-xs">Total active charts</p>
+                    <div class="flex items-center gap-1 mt-1">
+                        {#if stats.active_account_growth > 0}
+                            <span class="text-green-600 font-bold text-xs">+{stats.active_account_growth}</span>
+                            <span class="text-muted-foreground text-xs text-nowrap">akun baru bulan ini</span>
+                        {:else}
+                            <span class="text-muted-foreground text-xs text-nowrap">Total akun aktif</span>
+                        {/if}
+                    </div>
                 </CardContent>
             </Card>
         </div>
