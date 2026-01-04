@@ -155,5 +155,14 @@ export const ENDPOINTS = {
 		CREATE_PAY_RUN: '/api/payroll/runs',
 		APPROVE_PAY_RUN: (id: string) => `/api/payroll/runs/${id}/approve`
 	},
+	ASSETS: {
+		LIST: '/api/assets',
+		GET: (id: string) => `/api/assets/${id}`,
+		CREATE: '/api/assets',
+		CATEGORIES: '/api/assets/categories',
+		CREATE_CATEGORY: '/api/assets/categories',
+		DEPRECIATION: '/api/assets/depreciation',
+		DISPOSE: (id: string) => `/api/assets/${id}/dispose`
+	},
 	UPLOAD: '/api/upload'
 };
