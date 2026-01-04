@@ -2,7 +2,7 @@ import { get } from 'svelte/store';
 import { token } from '$lib/stores/auth';
 import { browser } from '$app/environment';
 
-const BASE_URL = 'http://localhost:8080';
+const BASE_URL = 'http://localhost:8080/api';
 
 export interface FetchOptions extends RequestInit {
 	requiresAuth?: boolean;

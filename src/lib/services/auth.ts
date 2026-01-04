@@ -1,28 +1,25 @@
-import { client } from '../api/client';
-import { ENDPOINTS } from '../api/endpoints';
-import type { LoginCredentials, RegisterData, ApiResponse, User } from '$lib/types';
 
-export interface AuthResponse {
-	token: string;
-	user: User;
+import { client } from '$lib/api/client';
+import type { LoginCredentials, User, ApiResponse } from '$lib/types';
+
+interface LoginResponse {
+    token: string;
+    refresh_token: string; // Assuming standard OAuth/JWT pair
+    user: User;
 }
 
 export const authService = {
-	login: async (credentials: LoginCredentials) => {
-		return client<ApiResponse<AuthResponse>>(ENDPOINTS.AUTH.LOGIN, {
-			method: 'POST',
-			body: JSON.stringify(credentials),
-			requiresAuth: false
-		});
-	},
-	register: async (data: RegisterData) => {
-		return client<ApiResponse<AuthResponse>>(ENDPOINTS.AUTH.REGISTER, {
-			method: 'POST',
-			body: JSON.stringify(data),
-			requiresAuth: false
-		});
-	},
-	me: async () => {
-		return client<ApiResponse<User>>(ENDPOINTS.AUTH.ME);
-	}
+    login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
+        const response = await client<ApiResponse<LoginResponse>>('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify(credentials),
+            requiresAuth: false
+        });
+        return response.data;
+    },
+
+    me: async (): Promise<User> => {
+        const response = await client<ApiResponse<User>>('/auth/me');
+        return response.data;
+    }
 };

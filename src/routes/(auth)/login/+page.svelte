@@ -52,10 +52,15 @@
 		try {
 			const res = await authService.login(formData);
 
-			token.set(res.data.token);
-			user.set(res.data.user);
+			token.set(res.token);
+			user.set(res.user);
 
-			goto('/dashboard');
+			// Redirect based on role
+			if (res.user?.role === 'CASHIER') {
+				goto('/pos');
+			} else {
+				goto('/dashboard');
+			}
 		} catch (err: any) {
 			formError = err.message || 'Login failed. Please check your credentials.';
 		} finally {
