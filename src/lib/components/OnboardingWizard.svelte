@@ -44,7 +44,8 @@
                 seed_data: false
             });
             if (authState.company) {
-                authState.company.onboarded = true;
+                // Trigger setter to update localStorage
+                authState.company = { ...authState.company, onboarded: true };
             }
             open = false;
             toast.info("Onboarding dilewati.");
@@ -63,7 +64,8 @@
             });
             
             if (authState.company) {
-                authState.company.onboarded = true;
+                // Trigger setter to update localStorage
+                authState.company = { ...authState.company, onboarded: true };
             }
             step = 3;
         } catch (err: any) {

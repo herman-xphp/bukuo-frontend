@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/stores';
 	import { authState } from '$lib/stores/auth.svelte';
 
 	import { goto } from '$app/navigation';
 	import { Button } from '$lib/components/ui/button';
-	import { ChevronDown, User as UserIcon, LogOut, Settings, Sun, Moon } from 'lucide-svelte'; // Import Sun/Moon
+	import { ChevronDown, User as UserIcon, LogOut, Settings, Sun, Moon, Lock } from 'lucide-svelte'; // Import Lock
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { uiState } from '$lib/stores/ui.svelte';
 	import { Badge } from '$lib/components/ui/badge';
@@ -71,8 +72,7 @@
 	</div>
 
 	<DropdownMenu.Root>
-		<DropdownMenu.Trigger>
-			<Button variant="ghost" class="flex items-center gap-2 px-2 h-10">
+		<DropdownMenu.Trigger class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background hover:bg-accent hover:text-accent-foreground h-10 px-2 flex gap-2">
 				<!-- Avatar -->
 				{#if authState.user?.profile_picture}
 					<img 
@@ -90,32 +90,42 @@
 					<span class="text-xs text-muted-foreground">{authState.user?.email || ''}</span>
 				</div>
 				<ChevronDown size={16} class="text-muted-foreground" />
-			</Button>
 		</DropdownMenu.Trigger>
 		<DropdownMenu.Content align="end" class="w-56">
-			<DropdownMenu.Label class="flex flex-col gap-1">
-				<span>{authState.user?.name}</span>
-				<Badge variant={getRoleBadgeVariant(authState.user?.role || '')} class="w-fit text-[10px]">
-					{authState.user?.role}
-				</Badge>
-			</DropdownMenu.Label>
-			<DropdownMenu.Separator />
-			<DropdownMenu.Item class="cursor-pointer" onclick={() => goto('/settings/profile')}>
-				<UserIcon class="mr-2 h-4 w-4" />
-				Profile
-			</DropdownMenu.Item>
-			{#if authState.user?.role === 'OWNER' || authState.user?.role === 'ADMIN'}
-				<DropdownMenu.Item class="cursor-pointer" onclick={() => goto('/settings/users')}>
-					<Settings class="mr-2 h-4 w-4" />
-					User Management
-				</DropdownMenu.Item>
-			{/if}
+			<DropdownMenu.Group>
+				<DropdownMenu.Label class="flex flex-col gap-1">
+					<span>{authState.user?.name}</span>
+					<Badge variant={getRoleBadgeVariant(authState.user?.role || '')} class="w-fit text-[10px]">
+						{authState.user?.role}
+					</Badge>
+				</DropdownMenu.Label>
+				<DropdownMenu.Separator />
+				{#if $page.url.pathname.startsWith('/pos')}
+					<DropdownMenu.Item class="cursor-pointer" onclick={() => goto('/pos/lock')}>
+						<Lock class="mr-2 h-4 w-4" />
+						Lock Screen
+					</DropdownMenu.Item>
+				{/if}
 
-			<DropdownMenu.Separator />
-			<DropdownMenu.Item class="cursor-pointer text-destructive focus:text-destructive" onclick={logout}>
-				<LogOut class="mr-2 h-4 w-4" />
-				Logout
-			</DropdownMenu.Item>
+				{#if !$page.url.pathname.startsWith('/pos')}
+					<DropdownMenu.Item class="cursor-pointer" onclick={() => goto('/settings/profile')}>
+						<UserIcon class="mr-2 h-4 w-4" />
+						Profile
+					</DropdownMenu.Item>
+					{#if authState.user?.role === 'OWNER' || authState.user?.role === 'ADMIN'}
+						<DropdownMenu.Item class="cursor-pointer" onclick={() => goto('/settings/users')}>
+							<Settings class="mr-2 h-4 w-4" />
+							User Management
+						</DropdownMenu.Item>
+					{/if}
+				{/if}
+
+				<DropdownMenu.Separator />
+				<DropdownMenu.Item class="cursor-pointer text-destructive focus:text-destructive" onclick={logout}>
+					<LogOut class="mr-2 h-4 w-4" />
+					Logout
+				</DropdownMenu.Item>
+			</DropdownMenu.Group>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
 </header>

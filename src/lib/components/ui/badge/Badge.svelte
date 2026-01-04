@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
 
-	export let variant: 'default' | 'secondary' | 'destructive' | 'outline' = 'default';
+	export let variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' = 'default';
 	let className: string | undefined | null = undefined;
 	export { className as class };
 
@@ -9,6 +9,7 @@
 		default: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
 		secondary: 'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
 		destructive: 'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
+		success: 'border-transparent bg-green-500 text-white hover:bg-green-600',
 		outline: 'text-foreground'
 	};
 </script>
