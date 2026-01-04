@@ -39,6 +39,7 @@ export const ENDPOINTS = {
 		TRIAL_BALANCE: '/api/reports/trial-balance',
 		INCOME_STATEMENT: '/api/reports/income-statement',
 		BALANCE_SHEET: '/api/reports/balance-sheet',
+		GENERAL_LEDGER: '/api/reports/general-ledger',
 		DASHBOARD: '/api/reports/dashboard'
 	},
 	CLOSING: {

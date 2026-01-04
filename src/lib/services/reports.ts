@@ -20,5 +20,10 @@ export const reportsService = {
 	},
 	dashboard: async () => {
 		return client<ApiResponse<DashboardStats>>(ENDPOINTS.REPORTS.DASHBOARD);
+	},
+	generalLedger: async (accountId: string, startDate: string, endDate: string) => {
+		return client<ApiResponse<unknown>>(ENDPOINTS.REPORTS.GENERAL_LEDGER, {
+			params: { account_id: accountId, start_date: startDate, end_date: endDate }
+		});
 	}
 };
