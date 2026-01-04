@@ -25,7 +25,16 @@ export const salesService = {
     listQuotations: async () => client<ApiResponse<SalesQuotation[]>>(ENDPOINTS.SALES.QUOTATIONS),
     createInvoice: async (data: CreateInvoiceRequest) => client(ENDPOINTS.SALES.CREATE_INVOICE, { method: 'POST', body: JSON.stringify(data) }),
     getInvoice: async (id: string) => client<ApiResponse<Invoice>>(ENDPOINTS.SALES.GET_INVOICE(id)),
-    voidInvoice: async (id: string) => client(ENDPOINTS.SALES.VOID_INVOICE(id), { method: 'POST' })
+    voidInvoice: async (id: string) => client(ENDPOINTS.SALES.VOID_INVOICE(id), { method: 'POST' }),
+    
+    // Quotations
+    acceptQuotation: async (id: string) => client(ENDPOINTS.SALES.QUOTATIONS + `/${id}/accept`, { method: 'POST' }),
+    sendQuotation: async (id: string) => client(ENDPOINTS.SALES.QUOTATIONS + `/${id}/send`, { method: 'POST' }),
+    deleteQuotation: async (id: string) => client(ENDPOINTS.SALES.QUOTATIONS + `/${id}`, { method: 'DELETE' }),
+
+    // Orders
+    confirmOrder: async (id: string) => client(ENDPOINTS.SALES.ORDERS + `/${id}/confirm`, { method: 'POST' }),
+    cancelOrder: async (id: string) => client(ENDPOINTS.SALES.ORDERS + `/${id}/cancel`, { method: 'POST' })
 };
 
 export const contactsService = {

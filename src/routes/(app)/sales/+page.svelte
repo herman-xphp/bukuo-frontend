@@ -6,12 +6,19 @@
     import { Card, CardContent } from '$lib/components/ui/card';
     import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
     import { Badge } from '$lib/components/ui/badge';
-    import { Loader2, Plus, Search, FileText, Printer, Share2, Trash2, Eye } from 'lucide-svelte';
-    import { printReceipt, generateWhatsAppLink } from '$lib/utils/receipt'; // Import shared utils
+    import { Loader2, Plus, Search, FileText, Printer, Share2, Trash2, Eye, Receipt, FileStack, ShoppingBag } from 'lucide-svelte';
+    import { printReceipt, generateWhatsAppLink } from '$lib/utils/receipt'; 
     import { toast } from 'svelte-sonner';
     import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
+    import Tabs from '$lib/components/ui/Tabs.svelte';
+    import QuotationTable from '$lib/components/sales/QuotationTable.svelte';
+    import SalesOrderTable from '$lib/components/sales/SalesOrderTable.svelte';
+    import type { Invoice, SalesOrder, SalesQuotation } from '$lib/types';
 
-    let invoices: any[] = $state([]);
+    let activeTab = $state('invoices');
+    let invoices: Invoice[] = $state([]);
+    let quotations: SalesQuotation[] = $state([]);
+    let orders: SalesOrder[] = $state([]);
     let loading = $state(true);
     let searchQuery = $state('');
     
@@ -20,24 +27,44 @@
     let voidTarget: any = $state(null);
     let voiding = $state(false);
 
-    onMount(loadInvoices);
+    const tabs = [
+        { id: 'invoices', label: 'Invoices', icon: Receipt },
+        { id: 'quotations', label: 'Quotations', icon: FileStack },
+        { id: 'orders', label: 'Sales Orders', icon: ShoppingBag }
+    ];
 
-    async function loadInvoices() {
+    onMount(() => {
+        loadData();
+    });
+
+    async function loadData() {
         loading = true;
         try {
-            const res = await salesService.listInvoices();
-            invoices = res.data || [];
+            if (activeTab === 'invoices') {
+                const res = await salesService.listInvoices();
+                invoices = res.data || [];
+            } else if (activeTab === 'quotations') {
+                const res = await salesService.listQuotations();
+                quotations = res.data || [];
+            } else if (activeTab === 'orders') {
+                const res = await salesService.listOrders();
+                orders = res.data || [];
+            }
         } catch (err: any) {
             console.error(err);
-            toast.error('Failed to load invoices');
+            toast.error(`Failed to load ${activeTab}`);
         } finally {
             loading = false;
         }
     }
 
+    $effect(() => {
+        if (activeTab) loadData();
+    });
+
     const filteredInvoices = $derived(invoices.filter(inv => 
-        inv.invoice_no?.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        inv.customer?.name?.toLowerCase().includes(searchQuery.toLowerCase())
+        inv.invoice_number?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        inv.customer_name?.toLowerCase().includes(searchQuery.toLowerCase())
     ));
 
     const currencyFormatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' });
@@ -49,20 +76,8 @@
             case 'PARTIAL': return 'secondary';
             case 'DRAFT': return 'outline';
             case 'OVERDUE': return 'destructive';
-            case 'COMPLETED': return 'default'; // Treat COMPLETED as PAID (primary color)
             case 'CANCELLED': return 'destructive';
             default: return 'outline';
-        }
-    }
-
-    function formatDate(dateStr: string) {
-        if (!dateStr) return '-';
-        try {
-            const d = new Date(dateStr);
-            if (isNaN(d.getTime())) return 'Invalid Date';
-            return dateFormatter.format(d);
-        } catch (e) {
-            return 'Error';
         }
     }
 
@@ -97,8 +112,8 @@
         voiding = true;
         try {
             await salesService.voidInvoice(voidTarget.id);
-            toast.success(`Invoice ${voidTarget.invoice_no} voided`);
-            await loadInvoices();
+            toast.success(`Invoice ${voidTarget.invoice_number} voided`);
+            await loadData();
             showVoidModal = false;
         } catch (e: any) {
             console.error(e);
@@ -107,92 +122,118 @@
             voiding = false;
         }
     }
+
+    function getCreateLink() {
+        switch (activeTab) {
+            case 'quotations': return '/sales/quotations/create';
+            case 'orders': return '/sales/orders/create';
+            default: return '/sales/create';
+        }
+    }
+
+    function getCreateLabel() {
+        switch (activeTab) {
+            case 'quotations': return 'Create Quotation';
+            case 'orders': return 'Create Sales Order';
+            default: return 'Create Invoice';
+        }
+    }
 </script>
 
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
             <h2 class="text-3xl font-bold tracking-tight">Sales</h2>
-            <p class="text-muted-foreground">Manage invoices and revenue</p>
+            <p class="text-muted-foreground">Manage quotations, orders, and invoices</p>
         </div>
-        <Button class="gap-2" href="/sales/create">
-            <Plus size={16} /> Create Invoice
+        <Button class="gap-2" href={getCreateLink()}>
+            <Plus size={16} /> {getCreateLabel()}
         </Button>
     </div>
 
-    <div class="relative max-w-sm">
-         <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-         <Input type="search" placeholder="Search invoices..." class="pl-8" bind:value={searchQuery} />
+    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+        <Tabs {tabs} activeTab={activeTab} onChange={(id) => activeTab = id} />
+        
+        <div class="relative w-full md:max-w-sm">
+             <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+             <Input type="search" placeholder={`Search ${activeTab}...`} class="pl-8" bind:value={searchQuery} />
+        </div>
     </div>
 
     <Card>
         <CardContent class="p-0">
-             <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Invoice #</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead class="text-right">Amount</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead class="text-right">Actions</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {#if loading}
+            {#if activeTab === 'invoices'}
+                <Table>
+                    <TableHeader>
                         <TableRow>
-                            <TableCell colspan="6" class="h-24 text-center">
-                                <Loader2 class="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
-                            </TableCell>
+                            <TableHead>Invoice #</TableHead>
+                            <TableHead>Date</TableHead>
+                            <TableHead>Customer</TableHead>
+                            <TableHead class="text-right">Amount</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead class="text-right">Actions</TableHead>
                         </TableRow>
-                    {:else if filteredInvoices.length === 0}
-                         <TableRow>
-                            <TableCell colspan="6" class="h-24 text-center text-muted-foreground">
-                                No invoices found.
-                            </TableCell>
-                        </TableRow>
-                    {:else}
-                        {#each filteredInvoices as invoice}
+                    </TableHeader>
+                    <TableBody>
+                        {#if loading}
                             <TableRow>
-                                <TableCell class="font-mono font-medium">{invoice.invoice_no}</TableCell>
-                                <TableCell class="text-muted-foreground">{formatDate(invoice.created_at || invoice.invoice_date)}</TableCell>
-                                <TableCell>{invoice.customer?.name || 'Walk-in'}</TableCell>
-                                <TableCell class="text-right font-mono">{currencyFormatter.format(invoice.total)}</TableCell>
-                                <TableCell>
-                                    <Badge variant={getStatusVariant(invoice.status)}>
-                                        {invoice.status}
-                                    </Badge>
-                                </TableCell>
-                                <TableCell class="text-right">
-                                    <div class="flex justify-end gap-1">
-                                        <Button variant="ghost" size="icon" class="h-8 w-8" href={`/sales/${invoice.id}`} title="View Details">
-                                            <Eye size={16} />
-                                        </Button>
-                                        {#if invoice.status !== 'CANCELLED'}
-                                            <Button variant="ghost" size="icon" class="h-8 w-8 text-destructive hover:text-destructive" onclick={() => requestVoid(invoice)} title="Void Invoice">
-                                                <Trash2 size={16} />
-                                            </Button>
-                                        {/if}
-                                        <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handleShare(invoice)} title="Share via WhatsApp">
-                                            <Share2 size={16} />
-                                        </Button>
-                                        <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handlePrintAction(invoice)} title="Print Receipt">
-                                            <Printer size={16} />
-                                        </Button>
-                                    </div>
+                                <TableCell colspan="6" class="h-24 text-center">
+                                    <Loader2 class="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
                                 </TableCell>
                             </TableRow>
-                        {/each}
-                    {/if}
-                </TableBody>
-            </Table>
+                        {:else if filteredInvoices.length === 0}
+                            <TableRow>
+                                <TableCell colspan="6" class="h-24 text-center text-muted-foreground">
+                                    No invoices found.
+                                </TableCell>
+                            </TableRow>
+                        {:else}
+                            {#each filteredInvoices as invoice}
+                                <TableRow>
+                                    <TableCell class="font-mono font-medium">{invoice.invoice_number}</TableCell>
+                                    <TableCell class="text-muted-foreground">{dateFormatter.format(new Date(invoice.date))}</TableCell>
+                                    <TableCell>{invoice.customer_name || 'Walk-in'}</TableCell>
+                                    <TableCell class="text-right font-mono">{currencyFormatter.format(invoice.total_amount)}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={getStatusVariant(invoice.status)}>
+                                            {invoice.status}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell class="text-right">
+                                        <div class="flex justify-end gap-1">
+                                            <Button variant="ghost" size="icon" class="h-8 w-8" href={`/sales/${invoice.id}`} title="View Details">
+                                                <Eye size={16} />
+                                            </Button>
+                                            {#if invoice.status !== 'CANCELLED'}
+                                                <Button variant="ghost" size="icon" class="h-8 w-8 text-destructive hover:text-destructive" onclick={() => requestVoid(invoice)} title="Void Invoice">
+                                                    <Trash2 size={16} />
+                                                </Button>
+                                            {/if}
+                                            <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handleShare(invoice)} title="Share via WhatsApp">
+                                                <Share2 size={16} />
+                                            </Button>
+                                            <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handlePrintAction(invoice)} title="Print Receipt">
+                                                <Printer size={16} />
+                                            </Button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            {/each}
+                        {/if}
+                    </TableBody>
+                </Table>
+            {:else if activeTab === 'quotations'}
+                <QuotationTable {quotations} {loading} onRefresh={loadData} />
+            {:else if activeTab === 'orders'}
+                <SalesOrderTable {orders} {loading} onRefresh={loadData} />
+            {/if}
         </CardContent>
     </Card>
 
     <ConfirmationModal 
         bind:open={showVoidModal}
         title="Void Invoice"
-        description={`Are you sure you want to void invoice ${voidTarget?.invoice_no}? This will cancel the transaction and reverse stock movements. This action cannot be undone.`}
+        description={`Are you sure you want to void invoice ${voidTarget?.invoice_number}? This will cancel the transaction and reverse stock movements. This action cannot be undone.`}
         confirmText="Void Invoice"
         variant="destructive"
         loading={voiding}
