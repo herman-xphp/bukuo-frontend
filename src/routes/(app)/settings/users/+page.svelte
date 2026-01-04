@@ -2,7 +2,6 @@
 	import { usersService, type UpdateUserData } from '$lib/services/users';
 	import type { User, CreateUserData, UserRole } from '$lib/types';
 	import { onMount } from 'svelte';
-	import { user as currentUser } from '$lib/stores/auth';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		Table,

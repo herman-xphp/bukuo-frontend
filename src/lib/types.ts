@@ -90,6 +90,7 @@ export interface User {
     role: UserRole;
     is_active: boolean;
     company_id: string;
+    company_name?: string;
     created_at?: string;
     updated_at?: string;
 }
