@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { user } from '$lib/stores/auth';
+	import { authState } from '$lib/stores/auth.svelte';
     import { goto } from '$app/navigation';
 	import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '$lib/components/ui/card';
     import { reportsService } from '$lib/services/reports';
@@ -20,7 +20,7 @@
     const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 
     onMount(async () => {
-        if ($user?.role === 'CASHIER') {
+        if (authState.user?.role === 'CASHIER') {
             goto('/pos');
             return;
         }
@@ -52,7 +52,7 @@
 	<div class="flex items-center justify-between">
 		<div>
 			<h2 class="text-3xl font-bold tracking-tight">Dashboard</h2>
-			<p class="text-muted-foreground">Welcome back, {$user?.name}</p>
+			<p class="text-muted-foreground">Welcome back, {authState.user?.name}</p>
 		</div>
 	</div>
 

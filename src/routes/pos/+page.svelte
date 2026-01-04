@@ -5,9 +5,9 @@
     import { Button } from '$lib/components/ui/button';
     import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '$lib/components/ui/card';
     import { cart, cartTotals } from '$lib/stores/pos';
-    import { user, token } from '$lib/stores/auth';
-    import { lockStore } from '$lib/stores/lock';
-    import { goto } from '$app/navigation';
+    import { authState } from '$lib/stores/auth.svelte';
+	import { lockStore } from '$lib/stores/lock';
+	import { goto } from '$app/navigation';
     import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
     import { Search, ShoppingCart, Minus, Plus, Trash2, Loader2, CreditCard, Banknote, Tag, Lock, LogOut, MoreVertical, ChevronDown, LayoutDashboard } from 'lucide-svelte';
     import { Badge } from '$lib/components/ui/badge';
@@ -194,7 +194,7 @@
                      tax_pct: $cart.taxPercentage.toString(),
                      discount_pct: $cart.discountPercentage.toString()
                  })),
-                 notes: `POS Transaction | Cashier: ${$user?.name || 'Unknown'}`,
+                 notes: `POS Transaction | Cashier: ${authState.user?.name || 'Unknown'}`,
                  status: 'COMPLETED',
                  payment_amount: paymentMethod === 'CASH' ? cashGiven : $cartTotals.total.toString()
             };
@@ -285,7 +285,7 @@
 
 
     $effect(() => {
-        if ($user?.role !== 'CASHIER') return;
+        if (authState.user?.role !== 'CASHIER') return;
         
         const TIMEOUT_MS = 15 * 60 * 1000;
         const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'mousemove'];
@@ -294,7 +294,7 @@
         events.forEach(e => window.addEventListener(e, handleActivity));
         
         const interval = setInterval(() => {
-             if (!$token || $lockStore.isLocked) return;
+             if (!authState.token || $lockStore.isLocked) return;
              if (Date.now() - $lockStore.lastActivity > TIMEOUT_MS) lockStore.setLocked(true);
         }, 30000);
         

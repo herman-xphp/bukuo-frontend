@@ -1,21 +1,21 @@
 <script lang="ts">
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import Header from '$lib/components/Header.svelte';
-	import { token } from '$lib/stores/auth';
+	import { authState } from '$lib/stores/auth.svelte';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
 
 	onMount(() => {
-		if (!$token) {
+		if (!authState.token) {
 			goto('/login');
 			return;
 		}
 	});
 </script>
 
-{#if $token}
+{#if authState.token}
 
 
 	<div class="bg-background min-h-screen">

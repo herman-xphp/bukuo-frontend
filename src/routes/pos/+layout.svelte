@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { token, user } from '$lib/stores/auth';
+	import { authState } from '$lib/stores/auth.svelte';
 	import { lockStore } from '$lib/stores/lock'; // Helper import
 	import { goto } from '$app/navigation';
 	import { onMount, onDestroy } from 'svelte';
@@ -15,13 +15,13 @@
     let showSalesLog = $state(false);
 
     function handleLogout() {
-        token.set(null);
-        user.set(null);
+        authState.token = null;
+        authState.user = null;
         goto('/login');
     }
 
 	onMount(() => {
-		if (!$token) {
+		if (!authState.token) {
 			goto('/login');
 		}
 
@@ -37,7 +37,7 @@
     const dateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeStyle: 'medium' });
 </script>
 
-{#if $token}
+{#if authState.token}
 	<div class="h-screen w-full bg-gray-100 flex flex-col overflow-hidden">
 		<!-- Indomaret-style Header -->
 		<header class="h-14 bg-blue-700 text-white shadow-md flex items-center px-4 justify-between shrink-0 z-50">
@@ -73,8 +73,8 @@
                  <DropdownMenu.Root>
                     <DropdownMenu.Trigger class="flex items-center gap-3 outline-none group cursor-pointer">
                          <div class="text-right hidden sm:block group-hover:opacity-90 transition-opacity">
-                            <p class="text-xs text-blue-200">{$user?.role || 'Staff'}</p>
-                            <p class="font-bold text-sm leading-none truncate max-w-[150px]">{$user?.name || 'Unknown'}</p>
+                            <p class="text-xs text-blue-200">{authState.user?.role || 'Staff'}</p>
+                            <p class="font-bold text-sm leading-none truncate max-w-[150px]">{authState.user?.name || 'Unknown'}</p>
                          </div>
                          <div class="bg-blue-600 p-2 rounded-full group-hover:bg-blue-500 transition-colors shadow-sm border border-blue-500/50">
                             <User size={18} />
@@ -86,7 +86,7 @@
                          <DropdownMenu.Item onclick={() => lockStore.setLocked(true)} class="cursor-pointer">
                             <Lock class="mr-2 h-4 w-4" /> Lock Screen
                          </DropdownMenu.Item>
-                         {#if $user?.role !== 'CASHIER'}
+                         {#if authState.user?.role !== 'CASHIER'}
                              <DropdownMenu.Item onclick={() => goto('/dashboard')} class="cursor-pointer">
                                 <LayoutDashboard class="mr-2 h-4 w-4" /> Dashboard
                              </DropdownMenu.Item>

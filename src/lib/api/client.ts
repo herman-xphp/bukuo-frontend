@@ -1,5 +1,4 @@
-import { get } from 'svelte/store';
-import { token } from '$lib/stores/auth';
+import { authState } from '$lib/stores/auth.svelte';
 import { browser } from '$app/environment';
 
 const BASE_URL = 'http://localhost:8080';
@@ -25,9 +24,9 @@ export async function client<T = unknown>(endpoint: string, options: FetchOption
 	}
 
 	if (requiresAuth) {
-		const $token = get(token);
-		if ($token) {
-			headers.set('Authorization', `Bearer ${$token}`);
+		const currentToken = authState.token;
+		if (currentToken) {
+			headers.set('Authorization', `Bearer ${currentToken}`);
 		}
 	}
 
@@ -38,7 +37,8 @@ export async function client<T = unknown>(endpoint: string, options: FetchOption
 
 	if (response.status === 401 && requiresAuth && browser) {
 		// Only redirect if we are in the browser
-		token.set(null);
+		authState.token = null;
+		authState.user = null;
 		const { goto: navigate } = await import('$app/navigation');
 		await navigate('/login');
 		throw new Error('Unauthorized');

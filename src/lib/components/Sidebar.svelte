@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-    import { user } from '$lib/stores/auth';
+    import { authState } from '$lib/stores/auth.svelte';
 	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt, ClipboardList, ArrowLeftRight } from 'lucide-svelte';
-	import { token } from '$lib/stores/auth';
 	import { goto } from '$app/navigation';
 
 	import { cn } from '$lib/utils';
 
 	// Check if user is CASHIER - they have limited access
-	$: isCashier = $user?.role === 'CASHIER';
+	// Check if user is CASHIER - they have limited access
+	let isCashier = $derived(authState.user?.role === 'CASHIER');
 
 	function handleLogout() {
-		token.set(null);
-		user.set(null);
+		authState.token = null;
+		authState.user = null;
 		goto('/login');
 	}
 </script>
@@ -237,7 +237,7 @@
 				Accounting
 			</div>
 
-			{#if $user?.role !== 'VIEWER'}
+			{#if authState.user?.role !== 'VIEWER'}
 				<a
 					href="/closing"
 					class={cn(
@@ -265,7 +265,7 @@
 				</a>
 			{/if}
 
-			{#if $user?.role === 'ADMIN' || $user?.role === 'OWNER'}
+			{#if authState.user?.role === 'ADMIN' || authState.user?.role === 'OWNER'}
 				<a
 					href="/settings/users"
 					class={cn(

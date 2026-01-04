@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { authService } from '$lib/services/auth';
-	import { token, user } from '$lib/stores/auth';
+	import { authState } from '$lib/stores/auth.svelte';
 	import { goto } from '$app/navigation';
 	import { z } from 'zod';
 	import { Button } from '$lib/components/ui/button';
@@ -21,14 +21,14 @@
 		password: z.string().min(1, { message: 'Password is required' })
 	});
 
-	let formData = {
+	let formData = $state({
 		email: '',
 		password: ''
-	};
+	});
 
-	let errors: Record<string, string> = {};
-	let loading = false;
-	let formError = '';
+	let errors = $state<Record<string, string>>({});
+	let loading = $state(false);
+	let formError = $state('');
 
 	async function handleLogin(e: Event) {
 		e.preventDefault();
@@ -52,8 +52,8 @@
 		try {
 			const res = await authService.login(formData);
 
-			token.set(res.token);
-			user.set(res.user);
+			authState.token = res.token;
+			authState.user = res.user;
 
 			// Redirect based on role
 			if (res.user?.role === 'CASHIER') {
@@ -84,7 +84,7 @@
 				</div>
 			{/if}
 
-			<form on:submit={handleLogin} class="grid gap-4">
+			<form onsubmit={handleLogin} class="grid gap-4">
 				<div class="grid gap-2">
 					<Label htmlFor="email">Email</Label>
 					<Input

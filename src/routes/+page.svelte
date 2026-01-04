@@ -8,7 +8,7 @@
 </svelte:head>
 
 <script lang="ts">
-	import { token } from '$lib/stores/auth';
+	import { authState } from '$lib/stores/auth.svelte';
 	import { 
 		LayoutDashboard, 
 		LogIn, 
@@ -97,7 +97,7 @@
 			</div>
 			
 			<div class="flex items-center gap-4">
-				{#if $token}
+				{#if authState.token}
 					<a href="/dashboard" class="group flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-900 shadow-sm transition-all hover:border-indigo-300 hover:shadow-md active:scale-95">
 						<LayoutDashboard class="h-4 w-4 text-indigo-600" />
 						Dashboard

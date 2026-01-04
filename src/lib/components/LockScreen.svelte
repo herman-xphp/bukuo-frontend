@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { user, token } from '$lib/stores/auth';
+	import { authState } from '$lib/stores/auth.svelte';
 	import { lockStore } from '$lib/stores/lock';
 	import { authService } from '$lib/services/auth';
 	import { Button } from '$lib/components/ui/button';
@@ -47,8 +47,8 @@
 	}
 
     function handleLogout() {
-        token.set(null);
-        user.set(null);
+        authState.token = null;
+        authState.user = null;
         lockStore.setLocked(false);
         goto('/login');
     }
@@ -71,15 +71,15 @@
 		<div class="flex flex-col items-center gap-4">
             <!-- Avatar -->
             <div class="relative">
-                {#if $user?.profile_picture}
+                {#if authState.user?.profile_picture}
                     <img 
-                        src={getProfilePictureUrl($user.profile_picture)} 
-                        alt={$user.name}
+                        src={getProfilePictureUrl(authState.user.profile_picture)} 
+                        alt={authState.user.name}
                         class="h-24 w-24 rounded-full object-cover border-4 border-background shadow-xl"
                     />
                 {:else}
                     <div class="flex h-24 w-24 items-center justify-center rounded-full bg-primary text-primary-foreground text-3xl font-bold border-4 border-background shadow-xl">
-                        {getInitials($user?.name || 'U')}
+                        {getInitials(authState.user?.name || 'U')}
                     </div>
                 {/if}
                 <div class="absolute bottom-0 right-0 bg-background rounded-full p-1 border shadow-sm">
@@ -88,8 +88,8 @@
             </div>
 
 			<div>
-				<h2 class="text-2xl font-bold tracking-tight">{$user?.name}</h2>
-				<p class="text-sm text-muted-foreground">{$user?.role} - POS Locked</p>
+				<h2 class="text-2xl font-bold tracking-tight">{authState.user?.name}</h2>
+				<p class="text-sm text-muted-foreground">{authState.user?.role} - POS Locked</p>
 			</div>
 		</div>
 

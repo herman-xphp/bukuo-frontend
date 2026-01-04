@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { user } from '$lib/stores/auth';
+	import { authState } from '$lib/stores/auth.svelte';
 	import { authService } from '$lib/services/auth';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -20,7 +20,7 @@
 
 	// Profile form
 	let profileData = $state({
-		name: $user?.name || ''
+		name: authState.user?.name || ''
 	});
 
 	// Password form
@@ -100,7 +100,7 @@
 
 			// Update profile with new picture
 			await authService.updateProfile({ profile_picture: imageUrl });
-			user.update((u) => u ? { ...u, profile_picture: imageUrl } : u);
+			if (authState.user) authState.user = { ...authState.user, profile_picture: imageUrl };
 			toast.success('Profile picture updated!');
 		} catch (err: any) {
 			console.error('Upload error:', err);
@@ -120,7 +120,7 @@
 		loading = true;
 		try {
 			const res = await authService.updateProfile({ name: profileData.name });
-			user.update((u) => u ? { ...u, name: profileData.name } : u);
+			if (authState.user) authState.user = { ...authState.user, name: profileData.name };
 			toast.success('Profile updated successfully');
 		} catch (err: any) {
 			toast.error(err.message || 'Failed to update profile');
@@ -172,15 +172,15 @@
 			<div class="flex items-center gap-6">
 				<!-- Profile Picture -->
 				<div class="relative group">
-					{#if $user?.profile_picture}
+					{#if authState.user?.profile_picture}
 						<img 
-							src={getProfilePictureUrl($user.profile_picture)} 
-							alt={$user.name}
+							src={getProfilePictureUrl(authState.user.profile_picture)} 
+							alt={authState.user.name}
 							class="h-20 w-20 rounded-full object-cover border-4 border-background shadow-lg"
 						/>
 					{:else}
 						<div class="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground text-2xl font-bold shadow-lg">
-							{getInitials($user?.name || 'U')}
+							{getInitials(authState.user?.name || 'U')}
 						</div>
 					{/if}
 					
@@ -202,10 +202,10 @@
 				</div>
 				
 				<div>
-					<CardTitle class="text-xl">{$user?.name}</CardTitle>
-					<p class="text-sm text-muted-foreground">{$user?.email}</p>
-					<Badge variant={getRoleBadgeVariant($user?.role || '')} class="mt-2">
-						{$user?.role}
+					<CardTitle class="text-xl">{authState.user?.name}</CardTitle>
+					<p class="text-sm text-muted-foreground">{authState.user?.email}</p>
+					<Badge variant={getRoleBadgeVariant(authState.user?.role || '')} class="mt-2">
+						{authState.user?.role}
 					</Badge>
 				</div>
 			</div>
@@ -229,7 +229,7 @@
 				</div>
 				<div class="grid gap-2">
 					<Label htmlFor="email">Email</Label>
-					<Input id="email" value={$user?.email || ''} disabled class="bg-muted" />
+					<Input id="email" value={authState.user?.email || ''} disabled class="bg-muted" />
 					<p class="text-xs text-muted-foreground">Email cannot be changed</p>
 				</div>
 				<Button type="submit" disabled={loading} class="w-full sm:w-auto">

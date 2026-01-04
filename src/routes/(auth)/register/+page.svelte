@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { authService } from '$lib/services/auth';
-	import { token, user } from '$lib/stores/auth';
+	import { authState } from '$lib/stores/auth.svelte';
 	import { goto } from '$app/navigation';
 	import { z } from 'zod';
 	import { Button } from '$lib/components/ui/button';
@@ -27,16 +27,16 @@
 		password: z.string().min(8, { message: 'Password must be at least 8 characters' })
 	});
 
-	let formData = {
+	let formData = $state({
 		companyName: '',
 		name: '',
 		email: '',
 		password: ''
-	};
+	});
 
-	let errors: Record<string, string> = {};
-	let loading = false;
-	let formError = '';
+	let errors = $state<Record<string, string>>({});
+	let loading = $state(false);
+	let formError = $state('');
 
 	async function handleRegister(e: Event) {
 		e.preventDefault();
@@ -69,8 +69,8 @@
 				is_trial: isTrial
 			});
 
-			token.set(res.token);
-			user.set(res.user);
+			authState.token = res.token;
+			authState.user = res.user;
 
 			goto('/dashboard');
 		} catch (err: any) {
@@ -124,7 +124,7 @@
 				</div>
 			{/if}
 
-			<form on:submit={handleRegister} class="grid gap-4">
+			<form onsubmit={handleRegister} class="grid gap-4">
 				<div class="grid gap-2">
 					<Label htmlFor="companyName">Company Name</Label>
 					<Input
