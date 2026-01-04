@@ -133,7 +133,7 @@
 		<CardContent>
 			<div class="flex flex-wrap items-end gap-4">
 				<div class="flex-1 min-w-[200px]">
-					<label class="text-sm font-medium mb-2 block">Account</label>
+					<label for="accountSelect" class="text-sm font-medium mb-2 block">Account</label>
 					{#if loadingAccounts}
 						<div class="flex items-center gap-2 h-10 text-muted-foreground">
 							<Loader2 class="h-4 w-4 animate-spin" />
@@ -141,6 +141,7 @@
 						</div>
 					{:else}
 						<select
+							id="accountSelect"
 							bind:value={selectedAccountId}
 							class="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
 						>
@@ -152,16 +153,18 @@
 					{/if}
 				</div>
 				<div class="min-w-[150px]">
-					<label class="text-sm font-medium mb-2 block">Start Date</label>
+					<label for="startDate" class="text-sm font-medium mb-2 block">Start Date</label>
 					<input
+						id="startDate"
 						type="date"
 						bind:value={startDate}
 						class="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 					/>
 				</div>
 				<div class="min-w-[150px]">
-					<label class="text-sm font-medium mb-2 block">End Date</label>
+					<label for="endDate" class="text-sm font-medium mb-2 block">End Date</label>
 					<input
+						id="endDate"
 						type="date"
 						bind:value={endDate}
 						class="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

@@ -208,7 +208,7 @@
 									</TableCell>
 									<TableCell>
 										<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium {getActionColor(log.action)}">
-											<svelte:component this={ActionIcon} class="h-3 w-3" />
+											<ActionIcon class="h-3 w-3" />
 											{log.action}
 										</span>
 									</TableCell>
