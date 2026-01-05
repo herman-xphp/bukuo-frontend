@@ -1,15 +1,19 @@
 <script lang="ts">
 	import { page } from '$app/stores';
     import { authState } from '$lib/stores/auth.svelte';
-	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt, ClipboardList, ArrowLeftRight, ChevronRight, ChevronDown, Monitor, Briefcase, Calculator, ShieldCheck, CreditCard } from 'lucide-svelte';
+	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt, ClipboardList, ArrowLeftRight, ChevronRight, ChevronDown, Monitor, Briefcase, Calculator, ShieldCheck, CreditCard, X } from 'lucide-svelte';
 	import { goto } from '$app/navigation';
     import { hasFeature } from '$lib/config/plans';
+	import { onMount } from 'svelte';
 
 	import { cn } from '$lib/utils';
     import { slide } from 'svelte/transition';
 
 	// Check if user is CASHIER - they have limited access
 	let isCashier = $derived(authState.user?.role === 'CASHIER');
+
+	// Mobile menu state
+	let mobileOpen = $state(false);
 
     // Menu State
     let openGroups = $state({
@@ -32,10 +36,25 @@
 		goto('/login');
 	}
 
+	function closeMobileMenu() {
+		mobileOpen = false;
+	}
+
     // Helper for active check in group
     function isGroupActive(paths: string[]) {
         return paths.some(p => $page.url.pathname.startsWith(p));
     }
+
+	// Listen for mobile menu toggle from Header
+	onMount(() => {
+		function handleToggle(e: CustomEvent) {
+			mobileOpen = e.detail;
+		}
+		window.addEventListener('toggle-mobile-menu', handleToggle as EventListener);
+		return () => {
+			window.removeEventListener('toggle-mobile-menu', handleToggle as EventListener);
+		};
+	});
 
     // Auto-open group if active
     $effect(() => {
@@ -50,8 +69,20 @@
 
 </script>
 
+<!-- Mobile Overlay -->
+{#if mobileOpen}
+	<div 
+		class="fixed inset-0 z-40 bg-black/50 lg:hidden" 
+		onclick={closeMobileMenu}
+		role="button"
+		tabindex="0"
+		onkeydown={(e) => e.key === 'Escape' && closeMobileMenu()}
+	></div>
+{/if}
+
+<!-- Desktop Sidebar (hidden on mobile) -->
 <aside
-	class="bg-[var(--glass-bg)] border-border fixed top-0 left-0 z-10 flex h-screen w-[250px] flex-col border-r backdrop-blur-[var(--glass-blur)] transition-all duration-300"
+	class="bg-[var(--glass-bg)] border-border fixed top-0 left-0 z-10 hidden lg:flex h-screen w-[250px] flex-col border-r backdrop-blur-[var(--glass-blur)] transition-all duration-300"
 >
 	<div class="flex h-16 items-center border-b px-6 shrink-0">
 		<div class="bg-primary/10 rounded-lg p-2 mr-3">

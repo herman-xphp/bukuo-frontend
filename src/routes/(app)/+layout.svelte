@@ -27,9 +27,9 @@
 
 	<div class="bg-background min-h-screen">
 		<Sidebar />
-		<div class="flex min-h-screen flex-col pl-[250px]">
+		<div class="flex min-h-screen flex-col lg:pl-[250px]">
 			<Header />
-			<main class="flex-1 p-8">
+			<main class="flex-1 p-4 sm:p-6 lg:p-8">
 				{@render children()}
 			</main>
 		</div>

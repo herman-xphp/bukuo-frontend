@@ -4,12 +4,15 @@
 
 	import { goto } from '$app/navigation';
 	import { Button } from '$lib/components/ui/button';
-	import { ChevronDown, User as UserIcon, LogOut, Settings, Sun, Moon, Lock } from 'lucide-svelte'; // Import Lock
+	import { ChevronDown, User as UserIcon, LogOut, Settings, Sun, Moon, Lock, Menu } from 'lucide-svelte';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { uiState } from '$lib/stores/ui.svelte';
 	import { Badge } from '$lib/components/ui/badge';
 
 	const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+
+	// Mobile menu state
+	let mobileMenuOpen = $state(false);
 
 	function logout() {
 		authState.token = null;
@@ -21,6 +24,13 @@
 		uiState.theme = uiState.theme === 'dark' ? 'light' : 'dark';
 	}
 
+	function toggleMobileMenu() {
+		mobileMenuOpen = !mobileMenuOpen;
+		// Dispatch event for Sidebar to listen
+		if (typeof window !== 'undefined') {
+			window.dispatchEvent(new CustomEvent('toggle-mobile-menu', { detail: mobileMenuOpen }));
+		}
+	}
 
     
     // ... existing helpers ...
@@ -55,11 +65,16 @@
 </script>
 
 <header
-	class="bg-[var(--glass-bg)] border-border sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b px-8 backdrop-blur-[var(--glass-blur)]"
+	class="bg-[var(--glass-bg)] border-border sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b px-4 sm:px-6 lg:px-8 backdrop-blur-[var(--glass-blur)]"
 >
-	<div class="flex items-center gap-4 text-sm font-medium">
+	<div class="flex items-center gap-2 sm:gap-4 text-sm font-medium">
+		<!-- Mobile Menu Button -->
+		<Button variant="ghost" size="icon" onclick={toggleMobileMenu} class="lg:hidden">
+			<Menu size={20} />
+		</Button>
+
 		{#if authState.user?.company_name}
-			<span class="text-foreground font-bold">{authState.user.company_name}</span>
+			<span class="text-foreground font-bold hidden sm:inline">{authState.user.company_name}</span>
 		{/if}
 		
 		<Button variant="ghost" size="icon" onclick={toggleTheme} class="rounded-full">
