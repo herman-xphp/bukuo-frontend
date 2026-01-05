@@ -14,7 +14,11 @@
 		TableCell,
 		TableRow
 	} from '$lib/components/ui/table';
-	import { Loader2 } from 'lucide-svelte';
+	import { Loader2, Printer } from 'lucide-svelte';
+
+	function handlePrint() {
+		window.print();
+	}
 
     let asOfDate = $state(new Date().toISOString().split('T')[0]);
 	
@@ -57,6 +61,10 @@
                 {/if}
                 Run Report
             </Button>
+            <Button variant="outline" onclick={handlePrint} disabled={!reportData} class="print:hidden">
+				<Printer class="mr-2 h-4 w-4" />
+				Print / PDF
+			</Button>
 		</div>
 	</div>
 

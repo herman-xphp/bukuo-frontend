@@ -18,7 +18,11 @@
 		TableHeader,
 		TableRow
 	} from '$lib/components/ui/table';
-	import { Loader2, Calendar } from 'lucide-svelte';
+	import { Loader2, Calendar, Printer, Download } from 'lucide-svelte';
+
+	function handlePrint() {
+		window.print();
+	}
 
 	let periods: any[] = $state([]);
 	let selectedPeriodId = $state('');
@@ -86,6 +90,10 @@
                 {/if}
                 Run Report
             </Button>
+			<Button variant="outline" onclick={handlePrint} disabled={reportData.length === 0} class="print:hidden">
+				<Printer class="mr-2 h-4 w-4" />
+				Print / PDF
+			</Button>
 		</div>
 	</div>
 
