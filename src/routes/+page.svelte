@@ -114,10 +114,10 @@
 	</nav>
 
 	<!-- Hero Section -->
-	<section class="relative isolate pt-14">
-		<!-- Mesh Gradient Background -->
-		<div class="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80" aria-hidden="true">
-			<div class="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-20 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem] animate-mesh" style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)"></div>
+	<section class="relative isolate pt-14 bg-slate-50">
+		<!-- Subtle Background Pattern -->
+		<div class="absolute inset-0 -z-10 opacity-30" aria-hidden="true">
+			<div class="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px]"></div>
 		</div>
 
 		<div class="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-8">
@@ -298,10 +298,6 @@
 			</div>
 		</div>
 
-		<!-- Bottom Gradient -->
-		<div class="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]" aria-hidden="true">
-			<div class="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-20 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]" style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)"></div>
-		</div>
 	</section>
 
 	<!-- Features Grid -->
@@ -520,6 +516,72 @@
 		</div>
 	</section>
 
+	<!-- Testimonials Section -->
+	<section class="py-24 bg-slate-900">
+		<div class="mx-auto max-w-7xl px-6 lg:px-8">
+			<div class="text-center mb-16">
+				<h2 class="text-sm font-bold tracking-widest text-indigo-400 uppercase mb-4">Testimonial</h2>
+				<p class="text-3xl font-bold text-white">Dipercaya oleh pelaku bisnis Indonesia</p>
+			</div>
+			
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+				<div class="bg-slate-800/50 rounded-2xl p-8 border border-slate-700">
+					<div class="flex gap-1 mb-6">
+						{#each [1,2,3,4,5] as _}
+							<svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+								<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+							</svg>
+						{/each}
+					</div>
+					<p class="text-slate-300 mb-6 leading-relaxed">"Bukuo mengubah cara kami mengelola keuangan. Sekarang laporan bulanan selesai dalam hitungan menit, bukan lagi berhari-hari."</p>
+					<div class="flex items-center gap-4">
+						<div class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center text-white font-bold">AW</div>
+						<div>
+							<p class="text-white font-medium">Andi Wijaya</p>
+							<p class="text-slate-500 text-sm">CEO, PT Maju Bersama</p>
+						</div>
+					</div>
+				</div>
+
+				<div class="bg-slate-800/50 rounded-2xl p-8 border border-slate-700">
+					<div class="flex gap-1 mb-6">
+						{#each [1,2,3,4,5] as _}
+							<svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+								<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+							</svg>
+						{/each}
+					</div>
+					<p class="text-slate-300 mb-6 leading-relaxed">"Fitur multi-gudang sangat membantu bisnis distribusi kami. Stok selalu akurat dan otomatis tersinkronisasi."</p>
+					<div class="flex items-center gap-4">
+						<div class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center text-white font-bold">SS</div>
+						<div>
+							<p class="text-white font-medium">Siti Sasmita</p>
+							<p class="text-slate-500 text-sm">Owner, Toko Sumber Jaya</p>
+						</div>
+					</div>
+				</div>
+
+				<div class="bg-slate-800/50 rounded-2xl p-8 border border-slate-700">
+					<div class="flex gap-1 mb-6">
+						{#each [1,2,3,4,5] as _}
+							<svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+								<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+							</svg>
+						{/each}
+					</div>
+					<p class="text-slate-300 mb-6 leading-relaxed">"Support tim Bukuo luar biasa responsif. Implementasi berjalan lancar dan tim kami cepat adaptasi."</p>
+					<div class="flex items-center gap-4">
+						<div class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center text-white font-bold">BR</div>
+						<div>
+							<p class="text-white font-medium">Budi Raharjo</p>
+							<p class="text-slate-500 text-sm">Finance Manager, CV Abadi</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<!-- Footer -->
 	<footer class="relative overflow-hidden border-t border-slate-100 bg-white pb-12 pt-24">
 		<div class="mx-auto max-w-7xl px-6 lg:px-8">
@@ -598,17 +660,6 @@
 <style>
 	:global(html) {
 		scroll-behavior: smooth;
-	}
-
-	.animate-mesh {
-		background-size: 200% 200%;
-		animation: mesh-flow 15s ease infinite;
-	}
-
-	@keyframes mesh-flow {
-		0% { background-position: 0% 50%; }
-		50% { background-position: 100% 50%; }
-		100% { background-position: 0% 50%; }
 	}
 
 	.reveal-content {
