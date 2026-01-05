@@ -85,8 +85,8 @@
 	class="bg-[var(--glass-bg)] border-border fixed top-0 left-0 z-10 hidden lg:flex h-screen w-[250px] flex-col border-r backdrop-blur-[var(--glass-blur)] transition-all duration-300"
 >
 	<div class="flex h-16 items-center border-b px-6 shrink-0">
-		<div class="bg-primary/10 rounded-lg p-2 mr-3">
-            <div class="h-6 w-6 rounded bg-primary"></div>
+		<div class="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center mr-3">
+			<span class="text-white font-bold text-lg">B</span>
 		</div>
         <span class="text-lg font-bold tracking-tight">Bukuo</span>
 	</div>
