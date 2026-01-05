@@ -244,8 +244,17 @@
                         </TableRow>
                     {:else if filteredProducts.length === 0}
                          <TableRow>
-                            <TableCell colspan="7" class="h-24 text-center text-muted-foreground">
-                                No products found.
+                            <TableCell colspan="7" class="h-48">
+                                <div class="flex flex-col items-center justify-center py-8 text-center">
+                                    <div class="mb-4 rounded-full bg-muted p-4">
+                                        <Package class="h-8 w-8 text-muted-foreground" />
+                                    </div>
+                                    <h3 class="font-semibold text-foreground mb-1">No products yet</h3>
+                                    <p class="text-sm text-muted-foreground mb-4">Get started by adding your first product.</p>
+                                    <Button size="sm" onclick={openCreateModal}>
+                                        <Plus size={14} class="mr-1" /> Add Product
+                                    </Button>
+                                </div>
                             </TableCell>
                         </TableRow>
                     {:else}

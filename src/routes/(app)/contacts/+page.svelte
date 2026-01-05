@@ -166,8 +166,17 @@
                         </TableRow>
                     {:else if filteredContacts.length === 0}
                          <TableRow>
-                            <TableCell colspan="5" class="h-24 text-center text-muted-foreground">
-                                No contacts found.
+                            <TableCell colspan="5" class="h-48">
+                                <div class="flex flex-col items-center justify-center py-8 text-center">
+                                    <div class="mb-4 rounded-full bg-muted p-4">
+                                        <Filter class="h-8 w-8 text-muted-foreground" />
+                                    </div>
+                                    <h3 class="font-semibold text-foreground mb-1">No contacts yet</h3>
+                                    <p class="text-sm text-muted-foreground mb-4">Add your first customer or supplier.</p>
+                                    <Button size="sm" onclick={() => { resetForm(); showModal = true; }}>
+                                        <Plus size={14} class="mr-1" /> Add Contact
+                                    </Button>
+                                </div>
                             </TableCell>
                         </TableRow>
                     {:else}
