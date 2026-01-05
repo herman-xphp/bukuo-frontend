@@ -76,6 +76,9 @@ export interface Company {
     email?: string;
     fiscal_year_start: number;
     plan: string;
+    plan_status?: 'ACTIVE' | 'PENDING_VERIFICATION';
+    payment_proof?: string;
+    payment_reference?: string;
     trial_ends_at?: string;
     onboarded: boolean;
     suspended_at?: string;
@@ -171,6 +174,8 @@ export interface DashboardStats {
 
 export interface ClosingPreview {
     net_income: number;
+    total_revenue: number;
+    total_expenses: number;
 }
 
 export interface Contact {
@@ -392,6 +397,20 @@ export interface CreatePurchaseInvoiceRequest {
     reference_no?: string;
 }
 
+export interface PaymentInvoiceInput {
+    invoice_id: string;
+    paid_amount: number;
+}
+
+export interface ReceivePaymentRequest {
+    payment_date: string;
+    contact_id: string;
+    bank_account_id: string;
+    method: 'CASH' | 'TRANSFER' | 'CHECK';
+    notes?: string;
+    invoices: PaymentInvoiceInput[];
+}
+
 export type ListParams = Record<string, string | number | boolean | undefined>;
 // Stock Opname
 export interface StockOpname {
@@ -469,4 +488,200 @@ export interface Discount {
 	is_active: boolean;
 	created_at: string;
 	updated_at: string;
+}
+
+export interface BankAccount {
+    id: string;
+    company_id: string;
+    account_id: string; // Linked GL account
+    bank_name: string;
+    account_number: string;
+    account_name: string;
+    currency_code: string;
+    description?: string;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+    
+    // Joined fields
+    account_code?: string;
+    current_balance?: number;
+}
+
+export interface BankTransaction {
+    id: string;
+    bank_account_id: string;
+    transaction_date: string;
+    amount: number;
+    type: 'DEBIT' | 'CREDIT';
+    description: string;
+    reference_number?: string;
+    status: 'PENDING' | 'CLEARED' | 'RECONCILED';
+    created_at: string;
+}
+
+export interface CreateBankAccountRequest {
+    account_id: string;
+    bank_name: string;
+    account_number: string;
+    account_name: string;
+    currency_code: string;
+    description?: string;
+}
+
+export interface CreateBankTransactionRequest {
+    bank_account_id: string;
+    transaction_date: string;
+    amount: number;
+    type: 'DEBIT' | 'CREDIT';
+    description: string;
+    reference_number?: string;
+}
+
+export interface Budget {
+    id: string;
+    company_id: string;
+    period_id: string;
+    period_name?: string;
+    name: string;
+    total_amount: number;
+    status: 'DRAFT' | 'APPROVED' | 'ACTIVE' | 'CLOSED';
+    created_at: string;
+}
+
+export interface CreateBudgetRequest {
+    period_id: string;
+    name: string;
+    items: { account_id: string; amount: number }[];
+}
+
+export interface ARAPSummary {
+    total_receivables: number;
+    total_payables: number;
+    overdue_receivables: number;
+    overdue_payables: number;
+}
+
+export interface AgingReportItem {
+    contact_id: string;
+    contact_name: string;
+    current: number;
+    days_1_30: number;
+    days_31_60: number;
+    days_61_90: number;
+    days_90_plus: number;
+    total: number;
+}
+
+export interface TaxReturn {
+    id: string;
+    tax_rate_id: string;
+    period_id: string;
+    filing_date: string;
+    status: 'DRAFT' | 'FILED' | 'PAID';
+    total_tax_due: number;
+    total_tax_collected: number;
+    total_tax_paid: number;
+}
+
+export interface ImportOpeningBalanceRequest {
+    accounts?: { code: string; debit?: number; credit?: number }[];
+    contacts?: { name: string; type: 'CUSTOMER' | 'SUPPLIER'; email?: string }[];
+    inventory?: { product_code: string; quantity: number; cost: number; warehouse_code: string }[];
+}
+
+export interface BudgetVariance {
+    budget_id: string;
+    total_budget: number;
+    total_actual: number;
+    variance: number;
+    variance_pct: number;
+    items: {
+        account_id: string;
+        account_name: string;
+        budget: number;
+        actual: number;
+        variance: number;
+        variance_pct: number;
+    }[];
+}
+
+// --- Accounting Reports ---
+
+export interface BalanceSheetItem {
+    account_code: string;
+    account_name: string;
+    balance: number;
+}
+
+export interface BalanceSheet {
+    company_id: string;
+    as_of_date: string;
+    assets: BalanceSheetItem[];
+    liabilities: BalanceSheetItem[];
+    equity: BalanceSheetItem[];
+    total_assets: number;
+    total_liabilities: number;
+    total_equity: number;
+    is_balanced: boolean;
+}
+
+export interface IncomeStatementItem {
+    account_code: string;
+    account_name: string;
+    amount: number;
+}
+
+export interface IncomeStatement {
+    company_id: string;
+    start_date: string;
+    end_date: string;
+    revenue: IncomeStatementItem[];
+    expenses: IncomeStatementItem[];
+    total_revenue: number;
+    total_expenses: number;
+    net_income: number;
+}
+
+export interface TrialBalanceItem {
+    account_id: string;
+    account_code: string;
+    account_name: string;
+    account_type: string;
+    debit: number;
+    credit: number;
+}
+
+export interface TrialBalance {
+    company_id: string;
+    period_id: string;
+    start_date: string;
+    end_date: string;
+    items: TrialBalanceItem[];
+    total_debit: number;
+    total_credit: number;
+    is_balanced: boolean;
+}
+
+export interface StatementLine {
+    date: string;
+    transaction_no: string;
+    description: string;
+    debit: number;
+    credit: number;
+    balance: number;
+    due_date?: string;
+    reference?: string;
+}
+
+export interface StatementOfAccount {
+    customer: Contact;
+    company: Company;
+    start_date: string;
+    end_date: string;
+    opening_balance: number;
+    closing_balance: number;
+    total_debit: number;
+    total_credit: number;
+    lines: StatementLine[];
 }

@@ -11,7 +11,7 @@
     import { toast } from 'svelte-sonner';
     import { formatDate, formatCurrency } from '$lib/utils';
     import ConfirmationModal from '$lib/components/ui/ConfirmationModal.svelte';
-    import Tabs from '$lib/components/ui/Tabs.svelte';
+    import { Tabs, TabsList, TabsTrigger, TabsContent } from '$lib/components/ui/tabs';
     import QuotationTable from '$lib/components/sales/QuotationTable.svelte';
     import SalesOrderTable from '$lib/components/sales/SalesOrderTable.svelte';
     import type { Invoice, SalesOrder, SalesQuotation } from '$lib/types';
@@ -28,11 +28,7 @@
     let voidTarget: any = $state(null);
     let voiding = $state(false);
 
-    const tabs = [
-        { id: 'invoices', label: 'Invoices', icon: Receipt },
-        { id: 'quotations', label: 'Quotations', icon: FileStack },
-        { id: 'orders', label: 'Sales Orders', icon: ShoppingBag }
-    ];
+
 
     onMount(() => {
         loadData();
@@ -152,89 +148,114 @@
             <h2 class="text-3xl font-bold tracking-tight">Sales</h2>
             <p class="text-muted-foreground">Manage quotations, orders, and invoices</p>
         </div>
-        <Button class="gap-2" href={getCreateLink()}>
-            <Plus size={16} /> {getCreateLabel()}
-        </Button>
-    </div>
-
-    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
-        <Tabs {tabs} activeTab={activeTab} onChange={(id) => activeTab = id} />
-        
-        <div class="relative w-full md:max-w-sm">
-             <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-             <Input type="search" placeholder={`Search ${activeTab}...`} class="pl-8" bind:value={searchQuery} />
+        <div class="flex items-center gap-2">
+            {#if activeTab === 'invoices'}
+                <Button variant="outline" class="gap-2" href="/sales/payments/receive">
+                    <Receipt size={16} /> Receive Payment
+                </Button>
+            {/if}
+            <Button class="gap-2" href={getCreateLink()}>
+                <Plus size={16} /> {getCreateLabel()}
+            </Button>
         </div>
     </div>
 
-    <Card>
-        <CardContent class="p-0">
-            {#if activeTab === 'invoices'}
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Invoice #</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Customer</TableHead>
-                            <TableHead class="text-right">Amount</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead class="text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {#if loading}
+    <Tabs value={activeTab} onValueChange={(v: string) => activeTab = v} class="w-full space-y-4">
+        <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+            <TabsList>
+                <TabsTrigger value="invoices">Invoices</TabsTrigger>
+                <TabsTrigger value="quotations">Quotations</TabsTrigger>
+                <TabsTrigger value="orders">Sales Orders</TabsTrigger>
+            </TabsList>
+            
+            <div class="relative w-full md:max-w-sm">
+                 <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                 <Input type="search" placeholder={`Search ${activeTab}...`} class="pl-8" bind:value={searchQuery} />
+            </div>
+        </div>
+
+        <TabsContent value="invoices">
+            <Card>
+                <CardContent class="p-0">
+                    <Table>
+                        <TableHeader>
                             <TableRow>
-                                <TableCell colspan="6" class="h-24 text-center">
-                                    <Loader2 class="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
-                                </TableCell>
+                                <TableHead>Invoice #</TableHead>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Customer</TableHead>
+                                <TableHead class="text-right">Amount</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead class="text-right">Actions</TableHead>
                             </TableRow>
-                        {:else if filteredInvoices.length === 0}
-                            <TableRow>
-                                <TableCell colspan="6" class="h-24 text-center text-muted-foreground">
-                                    No invoices found.
-                                </TableCell>
-                            </TableRow>
-                        {:else}
-                            {#each filteredInvoices as invoice}
+                        </TableHeader>
+                        <TableBody>
+                            {#if loading}
                                 <TableRow>
-                                    <TableCell class="font-mono font-medium">{invoice.invoice_no}</TableCell>
-                                    <TableCell class="text-muted-foreground">{formatDate(invoice.invoice_date)}</TableCell>
-                                    <TableCell>{invoice.customer_name || 'Walk-in'}</TableCell>
-                                    <TableCell class="text-right font-mono">{formatCurrency(invoice.total)}</TableCell>
-                                    <TableCell>
-                                        <Badge variant={getStatusVariant(invoice.status)}>
-                                            {invoice.status}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell class="text-right">
-                                        <div class="flex justify-end gap-1">
-                                            <Button variant="ghost" size="icon" class="h-8 w-8" href={`/sales/${invoice.id}`} title="View Details">
-                                                <Eye size={16} />
-                                            </Button>
-                                            {#if invoice.status !== 'CANCELLED'}
-                                                <Button variant="ghost" size="icon" class="h-8 w-8 text-destructive hover:text-destructive" onclick={() => requestVoid(invoice)} title="Void Invoice">
-                                                    <Trash2 size={16} />
-                                                </Button>
-                                            {/if}
-                                            <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handleShare(invoice)} title="Share via WhatsApp">
-                                                <Share2 size={16} />
-                                            </Button>
-                                            <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handlePrintAction(invoice)} title="Print Receipt">
-                                                <Printer size={16} />
-                                            </Button>
-                                        </div>
+                                    <TableCell colspan="6" class="h-24 text-center">
+                                        <Loader2 class="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
                                     </TableCell>
                                 </TableRow>
-                            {/each}
-                        {/if}
-                    </TableBody>
-                </Table>
-            {:else if activeTab === 'quotations'}
-                <QuotationTable {quotations} {loading} onRefresh={loadData} />
-            {:else if activeTab === 'orders'}
-                <SalesOrderTable {orders} {loading} onRefresh={loadData} />
-            {/if}
-        </CardContent>
-    </Card>
+                            {:else if filteredInvoices.length === 0}
+                                <TableRow>
+                                    <TableCell colspan="6" class="h-24 text-center text-muted-foreground">
+                                        No invoices found.
+                                    </TableCell>
+                                </TableRow>
+                            {:else}
+                                {#each filteredInvoices as invoice}
+                                    <TableRow>
+                                        <TableCell class="font-mono font-medium">{invoice.invoice_no}</TableCell>
+                                        <TableCell class="text-muted-foreground">{formatDate(invoice.invoice_date)}</TableCell>
+                                        <TableCell>{invoice.customer_name || 'Walk-in'}</TableCell>
+                                        <TableCell class="text-right font-mono">{formatCurrency(invoice.total)}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={getStatusVariant(invoice.status)}>
+                                                {invoice.status}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell class="text-right">
+                                            <div class="flex justify-end gap-1">
+                                                <Button variant="ghost" size="icon" class="h-8 w-8" href={`/sales/${invoice.id}`} title="View Details">
+                                                    <Eye size={16} />
+                                                </Button>
+                                                {#if invoice.status !== 'CANCELLED'}
+                                                    <Button variant="ghost" size="icon" class="h-8 w-8 text-destructive hover:text-destructive" onclick={() => requestVoid(invoice)} title="Void Invoice">
+                                                        <Trash2 size={16} />
+                                                    </Button>
+                                                {/if}
+                                                <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handleShare(invoice)} title="Share via WhatsApp">
+                                                    <Share2 size={16} />
+                                                </Button>
+                                                <Button variant="ghost" size="icon" class="h-8 w-8" onclick={() => handlePrintAction(invoice)} title="Print Receipt">
+                                                    <Printer size={16} />
+                                                </Button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                {/each}
+                            {/if}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="quotations">
+            <Card>
+                <CardContent class="p-0">
+                    <QuotationTable {quotations} {loading} onRefresh={loadData} />
+                </CardContent>
+            </Card>
+        </TabsContent>
+
+        <TabsContent value="orders">
+            <Card>
+                <CardContent class="p-0">
+                    <SalesOrderTable {orders} {loading} onRefresh={loadData} />
+                </CardContent>
+            </Card>
+        </TabsContent>
+    </Tabs>
 
     <ConfirmationModal 
         bind:open={showVoidModal}

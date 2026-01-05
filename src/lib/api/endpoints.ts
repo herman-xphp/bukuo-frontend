@@ -14,6 +14,10 @@ export const ENDPOINTS = {
 		UPDATE: (id: string) => `/api/accounts/${id}`,
 		DELETE: (id: string) => `/api/accounts/${id}`
 	},
+    COMPANY: {
+        GET: '/api/company',
+        UPDATE_PLAN: '/api/company/plan'
+    },
 	PERIODS: {
 		LIST: '/api/periods',
 		CREATE: '/api/periods',
@@ -33,7 +37,8 @@ export const ENDPOINTS = {
 		PERIOD: '/api/closing/period'
 	},
 	OPENING_BALANCE: {
-		TEMPLATE: '/api/opening-balance/template'
+		TEMPLATE: '/api/opening-balance/template',
+        IMPORT: '/api/opening-balance/import'
 	},
 	JOURNALS: {
 		LIST: '/api/journals',
@@ -41,7 +46,7 @@ export const ENDPOINTS = {
 		CREATE: '/api/journals',
 		GET: (id: string) => `/api/journals/${id}`,
 		UPDATE: (id: string) => `/api/journals/${id}`,
-		SUBMIT: (id: string) => `/api/journals/${id}/submit`,
+		SUBMIT: (id: string) => `/api/journals/${id}/submit-approval`,
 		APPROVE: (id: string) => `/api/journals/${id}/approve`,
 		REJECT: (id: string) => `/api/journals/${id}/reject`,
 		POST: (id: string) => `/api/journals/${id}/post`,
@@ -137,7 +142,8 @@ export const ENDPOINTS = {
 		VOID_INVOICE: (id: string) => `/api/sales/invoices/${id}/void`,
 		ORDERS: '/api/orders',
 		QUOTATIONS: '/api/quotations',
-		CREATE_INVOICE: '/api/sales/invoices'
+		CREATE_INVOICE: '/api/sales/invoices',
+        PAYMENTS: '/api/sales/payments'
 	},
 	AUDIT: {
 		LIST: '/api/audit/logs',
@@ -148,15 +154,25 @@ export const ENDPOINTS = {
 		EMPLOYEES: '/api/payroll/employees',
 		GET_EMPLOYEE: (id: string) => `/api/payroll/employees/${id}`,
 		CREATE_EMPLOYEE: '/api/payroll/employees',
+		UPDATE_EMPLOYEE: (id: string) => `/api/payroll/employees/${id}`,
 		PAY_RUNS: '/api/payroll/runs',
 		GET_PAY_RUN: (id: string) => `/api/payroll/runs/${id}`,
 		CREATE_PAY_RUN: '/api/payroll/runs',
-		APPROVE_PAY_RUN: (id: string) => `/api/payroll/runs/${id}/approve`
+		APPROVE_PAY_RUN: (id: string) => `/api/payroll/runs/${id}/approve`,
+		JOB_TITLES: '/api/payroll/job-titles',
+		CREATE_JOB_TITLE: '/api/payroll/job-titles',
+		UPDATE_JOB_TITLE: (id: string) => `/api/payroll/job-titles/${id}`,
+		DELETE_JOB_TITLE: (id: string) => `/api/payroll/job-titles/${id}`,
+		DEPARTMENTS: '/api/payroll/departments',
+		CREATE_DEPARTMENT: '/api/payroll/departments',
+		UPDATE_DEPARTMENT: (id: string) => `/api/payroll/departments/${id}`,
+		DELETE_DEPARTMENT: (id: string) => `/api/payroll/departments/${id}`
 	},
 	ASSETS: {
 		LIST: '/api/assets',
 		GET: (id: string) => `/api/assets/${id}`,
 		CREATE: '/api/assets',
+        UPDATE: (id: string) => `/api/assets/${id}`,
 		CATEGORIES: '/api/assets/categories',
 		CREATE_CATEGORY: '/api/assets/categories',
 		DEPRECIATION: '/api/assets/depreciation',
@@ -166,6 +182,34 @@ export const ENDPOINTS = {
         RATES: '/api/tax/rates',
         GET_RATE: (id: string) => `/api/tax/rates/${id}`,
         DELETE_RATE: (id: string) => `/api/tax/rates/${id}`,
+        RETURNS: '/api/tax/returns',
+        GET_RETURN: (id: string) => `/api/tax/returns/${id}`,
+        FILE_RETURN: (id: string) => `/api/tax/returns/${id}/file`,
+        PAY_RETURN: (id: string) => `/api/tax/returns/${id}/pay`,
+    },
+    BANKING: {
+        ACCOUNTS: '/api/banking/accounts',
+        GET_ACCOUNT: (id: string) => `/api/banking/accounts/${id}`,
+        CREATE_ACCOUNT: '/api/banking/accounts',
+        TRANSACTIONS: '/api/banking/transactions',
+        GET_TRANSACTIONS: (id: string) => `/api/banking/accounts/${id}/transactions`,
+        RECONCILE: (id: string) => `/api/banking/transactions/${id}/reconcile`
+    },
+    BUDGETS: {
+        LIST: '/api/budgets',
+        CREATE: '/api/budgets',
+        GET: (id: string) => `/api/budgets/${id}`,
+        APPROVE: (id: string) => `/api/budgets/${id}/approve`,
+        ACTIVATE: (id: string) => `/api/budgets/${id}/activate`,
+        VARIANCE: (id: string) => `/api/budgets/${id}/variance`
+    },
+    ARAP: {
+        SUMMARY: '/api/arap/summary',
+        STATEMENT: '/api/arap/statement',
+        RECEIVABLES_AGING: '/api/arap/receivables/aging',
+        RECEIVABLES_OUTSTANDING: '/api/arap/receivables/outstanding',
+        PAYABLES_AGING: '/api/arap/payables/aging',
+        PAYABLES_OUTSTANDING: '/api/arap/payables/outstanding'
     },
 	DISCOUNTS: {
 		LIST: '/api/discounts',

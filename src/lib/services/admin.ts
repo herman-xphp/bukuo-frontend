@@ -132,6 +132,17 @@ export const adminService = {
         return client(`/api/admin/companies/${id}/activate`, { method: 'POST' });
     },
 
+    approvePlan: async (id: string) => {
+        return client(`/api/admin/companies/${id}/approve-plan`, { method: 'POST' });
+    },
+
+    rejectPlan: async (id: string, reason: string) => {
+        return client(`/api/admin/companies/${id}/reject-plan`, {
+            method: 'POST',
+            body: JSON.stringify({ reason })
+        });
+    },
+
     impersonateUser: async (id: string): Promise<{ token: string }> => {
         return client<{ token: string }>(`/api/admin/users/${id}/impersonate`, { method: 'POST' });
     },

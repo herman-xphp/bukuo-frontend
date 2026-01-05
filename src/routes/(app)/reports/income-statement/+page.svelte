@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { reportsService } from '$lib/services/reports';
 	import { onMount } from 'svelte';
+	import type { IncomeStatement } from '$lib/types';
 	import { Button } from '$lib/components/ui/button';
     import { Input } from '$lib/components/ui/input';
 	import {
@@ -20,7 +21,7 @@
     let startDate = $state(new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]);
     let endDate = $state(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split('T')[0]);
 	
-	let reportData: any = $state(null);
+	let reportData: IncomeStatement | null = $state(null);
 	let loading = $state(false);
 	let error = $state('');
 

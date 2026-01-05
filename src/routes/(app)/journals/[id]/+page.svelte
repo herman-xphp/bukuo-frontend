@@ -174,31 +174,31 @@
                             <Button variant="secondary" class="w-full gap-2 mb-2" href={`/journals/${journalId}/edit`}>
                                 <Pencil size={16} /> Edit Journal
                             </Button>
-                            <Button class="w-full gap-2" on:click={() => handleAction(() => journalsService.submit(journalId), 'Submitted for approval')} disabled={actionLoading}>
+                            <Button class="w-full gap-2" onclick={() => handleAction(() => journalsService.submit(journalId), 'Submitted for approval')} disabled={actionLoading}>
                                 <Send size={16} /> Submit for Approval
                             </Button>
-                            <Button variant="outline" class="w-full gap-2" on:click={() => handleAction(() => journalsService.post(journalId), 'Journal posted')} disabled={actionLoading}>
+                            <Button variant="outline" class="w-full gap-2" onclick={() => handleAction(() => journalsService.post(journalId), 'Journal posted')} disabled={actionLoading}>
                                 <FileCheck size={16} /> Direct Post
                             </Button>
                         {/if}
 
                         {#if journal.status === 'PENDING_APPROVAL'}
-                             <Button class="w-full gap-2" on:click={() => handleAction(() => journalsService.approve(journalId), 'Journal approved')} disabled={actionLoading}>
+                             <Button class="w-full gap-2" onclick={() => handleAction(() => journalsService.approve(journalId), 'Journal approved')} disabled={actionLoading}>
                                 <CheckCircle size={16} /> Approve
                             </Button>
-                             <Button variant="destructive" class="w-full gap-2" on:click={() => handleAction(() => journalsService.reject(journalId, 'Rejected'), 'Journal rejected')} disabled={actionLoading}>
+                             <Button variant="destructive" class="w-full gap-2" onclick={() => handleAction(() => journalsService.reject(journalId, 'Rejected'), 'Journal rejected')} disabled={actionLoading}>
                                 <RotateCcw size={16} /> Reject
                             </Button>
                         {/if}
 
                         {#if journal.status === 'APPROVED'}
-                            <Button class="w-full gap-2" on:click={() => handleAction(() => journalsService.post(journalId), 'Journal posted')} disabled={actionLoading}>
+                            <Button class="w-full gap-2" onclick={() => handleAction(() => journalsService.post(journalId), 'Journal posted')} disabled={actionLoading}>
                                 <FileCheck size={16} /> Post Journal
                             </Button>
                         {/if}
 
                         {#if journal.status === 'POSTED'}
-                             <Button variant="destructive" class="w-full gap-2" on:click={() => handleAction(() => journalsService.reverse(journalId, new Date().toISOString().split('T')[0]), 'Journal reversed')} disabled={actionLoading}>
+                             <Button variant="destructive" class="w-full gap-2" onclick={() => handleAction(() => journalsService.reverse(journalId, new Date().toISOString().split('T')[0]), 'Journal reversed')} disabled={actionLoading}>
                                 <RotateCcw size={16} /> Reverse Journal
                             </Button>
                         {/if}

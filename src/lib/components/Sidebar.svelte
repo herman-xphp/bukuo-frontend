@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
     import { authState } from '$lib/stores/auth.svelte';
-	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt, ClipboardList, ArrowLeftRight, ChevronRight, ChevronDown, Monitor, Briefcase, Calculator, ShieldCheck } from 'lucide-svelte';
+	import { LayoutDashboard, FileText, BookOpen, PieChart, Lock, Calendar, Settings, Users as UsersIcon, Package, Warehouse, ShoppingCart, LogOut, ShoppingBag, Receipt, ClipboardList, ArrowLeftRight, ChevronRight, ChevronDown, Monitor, Briefcase, Calculator, ShieldCheck, CreditCard } from 'lucide-svelte';
 	import { goto } from '$app/navigation';
     import { hasFeature } from '$lib/config/plans';
 
@@ -17,6 +17,7 @@
         inventory: false,
         accounting: false,
         management: false,
+        payroll: false,
         admin: false,
         settings: false
     });
@@ -41,7 +42,8 @@
          if (isGroupActive(['/purchasing'])) openGroups.purchasing = true;
          if (isGroupActive(['/inventory', '/products'])) openGroups.inventory = true;
          if (isGroupActive(['/accounts', '/journals', '/reports', '/closing'])) openGroups.accounting = true;
-         if (isGroupActive(['/assets', '/payroll', '/contacts'])) openGroups.management = true;
+         if (isGroupActive(['/assets', '/contacts'])) openGroups.management = true;
+         if (isGroupActive(['/payroll'])) openGroups.payroll = true;
          if (isGroupActive(['/admin'])) openGroups.admin = true;
          if (isGroupActive(['/settings'])) openGroups.settings = true;
     });
@@ -297,21 +299,42 @@
                     {#if openGroups.management} <ChevronDown size={14} /> {:else} <ChevronRight size={14} /> {/if}
                 </button>
                 {#if openGroups.management}
-                    <div class="ml-4 space-y-1 border-l pl-2" transition:slide={{ duration: 200, axis: 'y' }}>
+                     <div class="ml-4 space-y-1 border-l pl-2" transition:slide={{ duration: 200, axis: 'y' }}>
                          <a href="/contacts" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/contacts') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
                             <span>Contacts</span>
                          </a>
-                         {#if hasFeature(authState.company?.plan, 'payroll')}
-                         <a href="/payroll" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/payroll') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
-                            <span>Payroll</span>
-                         </a>
-                         {/if}
                          {#if hasFeature(authState.company?.plan, 'assets')}
                          <a href="/assets" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/assets') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
                             <span>Fixed Assets</span>
                          </a>
                          {/if}
                     </div>
+                {/if}
+
+                <!-- Payroll Group (HR) - Enterprise only -->
+                {#if hasFeature(authState.company?.plan, 'payroll')}
+                <button 
+                    onclick={() => toggleGroup('payroll')}
+                    class={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground",
+                        isGroupActive(['/payroll']) ? "text-foreground" : "text-muted-foreground"
+                    )}
+                >
+                    <div class="flex items-center gap-3">
+                        <UsersIcon size={18} />
+                        <span>Payroll</span>
+                    </div>
+                    {#if openGroups.payroll} <ChevronDown size={14} /> {:else} <ChevronRight size={14} /> {/if}
+                </button>
+                {#if openGroups.payroll}
+                    <div class="ml-4 space-y-1 border-l pl-2" transition:slide={{ duration: 200, axis: 'y' }}>
+                         <a href="/payroll/employees" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/payroll/employees') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Employees</span>
+                         </a>
+                         <a href="/payroll/runs" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/payroll/runs') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                            <span>Pay Runs</span>
+                         </a>
+                    </div>
+                {/if}
                 {/if}
 
                  <!-- Settings Group -->
@@ -342,6 +365,12 @@
                              <a href="/settings/categories" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/categories') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
                                 <span>Categories</span>
                              </a>
+                             <a href="/settings/job-titles" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/job-titles') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Job Titles</span>
+                             </a>
+                             <a href="/settings/departments" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/departments') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Departments</span>
+                             </a>
                              <a href="/settings/audit-logs" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/audit-logs') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
                                 <span>Audit Logs</span>
                              </a>
@@ -350,6 +379,12 @@
                              </a>
                              <a href="/settings/discounts" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/discounts') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
                                 <span>Discounts</span>
+                             </a>
+                             <a href="/settings/discounts" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/discounts') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Discounts</span>
+                             </a>
+                             <a href="/settings/billing" class={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", $page.url.pathname.startsWith('/settings/billing') ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground")}>
+                                <span>Subscription</span>
                              </a>
                         </div>
                     {/if}

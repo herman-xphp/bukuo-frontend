@@ -16,13 +16,36 @@ import type {
     CreateInvoiceRequest,
     ListParams,
     TaxRate,
-    Discount
+    Discount,
+    BankAccount,
+    CreateBankAccountRequest,
+    BankTransaction,
+    CreateBankTransactionRequest,
+    Budget,
+    CreateBudgetRequest,
+    BudgetVariance,
+    ARAPSummary,
+    AgingReportItem,
+    ImportOpeningBalanceRequest,
+    ReceivePaymentRequest,
+    Company
 } from '$lib/types';
 
 // Export services from dedicated files
 export { inventoryService } from './inventory';
 export { purchasingService } from './purchasing';
 export { accountsService } from './accounts';
+export { reportsService } from './reports';
+export { periodsService } from './periods';
+export { fixedAssetService } from './fixed-assets';
+
+export const companyService = {
+    get: async () => client<ApiResponse<Company>>(ENDPOINTS.COMPANY.GET),
+    updatePlan: async (plan: string, payment_reference: string, payment_proof: string) => client(ENDPOINTS.COMPANY.UPDATE_PLAN, { 
+        method: 'PUT', 
+        body: JSON.stringify({ plan, payment_reference, payment_proof }) 
+    })
+};
 
 export const salesService = {
     listInvoices: async () => client<ApiResponse<Invoice[]>>(ENDPOINTS.SALES.INVOICES),
@@ -44,7 +67,10 @@ export const salesService = {
     // Orders
     getOrder: async (id: string) => client<ApiResponse<SalesOrder>>(ENDPOINTS.SALES.ORDERS + `/${id}`),
     confirmOrder: async (id: string) => client(ENDPOINTS.SALES.ORDERS + `/${id}/confirm`, { method: 'POST' }),
-    cancelOrder: async (id: string) => client(ENDPOINTS.SALES.ORDERS + `/${id}/cancel`, { method: 'POST' })
+    cancelOrder: async (id: string) => client(ENDPOINTS.SALES.ORDERS + `/${id}/cancel`, { method: 'POST' }),
+
+    // Payments
+    receivePayment: async (data: ReceivePaymentRequest) => client(ENDPOINTS.SALES.PAYMENTS, { method: 'POST', body: JSON.stringify(data) })
 };
 
 export const contactsService = {
@@ -103,6 +129,37 @@ export const commonService = {
         create: async (data: Partial<TaxRate>) => client(ENDPOINTS.TAX.RATES, { method: 'POST', body: JSON.stringify(data) }),
         delete: async (id: string) => client(ENDPOINTS.TAX.DELETE_RATE(id), { method: 'DELETE' })
     }
+};
+
+export const bankingService = {
+    listAccounts: async () => client<ApiResponse<BankAccount[]>>(ENDPOINTS.BANKING.ACCOUNTS),
+    getAccount: async (id: string) => client<ApiResponse<BankAccount>>(ENDPOINTS.BANKING.GET_ACCOUNT(id)),
+    createAccount: async (data: CreateBankAccountRequest) => client(ENDPOINTS.BANKING.CREATE_ACCOUNT, { method: 'POST', body: JSON.stringify(data) }),
+    listTransactions: async (id: string) => client<ApiResponse<BankTransaction[]>>(ENDPOINTS.BANKING.GET_TRANSACTIONS(id)),
+    createTransaction: async (data: CreateBankTransactionRequest) => client(ENDPOINTS.BANKING.TRANSACTIONS, { method: 'POST', body: JSON.stringify(data) }),
+    reconcileTransaction: async (id: string, data: { status: 'CLEARED' | 'RECONCILED' }) => client(ENDPOINTS.BANKING.RECONCILE(id), { method: 'POST', body: JSON.stringify(data) })
+};
+
+export const budgetService = {
+    list: async () => client<ApiResponse<Budget[]>>(ENDPOINTS.BUDGETS.LIST),
+    get: async (id: string) => client<ApiResponse<Budget>>(ENDPOINTS.BUDGETS.GET(id)),
+    create: async (data: CreateBudgetRequest) => client(ENDPOINTS.BUDGETS.CREATE, { method: 'POST', body: JSON.stringify(data) }),
+    approve: async (id: string) => client(ENDPOINTS.BUDGETS.APPROVE(id), { method: 'POST' }),
+    activate: async (id: string) => client(ENDPOINTS.BUDGETS.ACTIVATE(id), { method: 'POST' }),
+    variance: async (id: string) => client<ApiResponse<BudgetVariance>>(ENDPOINTS.BUDGETS.VARIANCE(id))
+};
+
+export const arapService = {
+    summary: async () => client<ApiResponse<ARAPSummary>>(ENDPOINTS.ARAP.SUMMARY),
+    receivablesAging: async () => client<ApiResponse<AgingReportItem[]>>(ENDPOINTS.ARAP.RECEIVABLES_AGING),
+    outstandingReceivables: async () => client<ApiResponse<AgingReportItem[]>>(ENDPOINTS.ARAP.RECEIVABLES_OUTSTANDING),
+    payablesAging: async () => client<ApiResponse<AgingReportItem[]>>(ENDPOINTS.ARAP.PAYABLES_AGING),
+    outstandingPayables: async () => client<ApiResponse<AgingReportItem[]>>(ENDPOINTS.ARAP.PAYABLES_OUTSTANDING)
+};
+
+export const openingBalanceService = {
+    template: async () => client(ENDPOINTS.OPENING_BALANCE.TEMPLATE),
+    import: async (data: ImportOpeningBalanceRequest) => client(ENDPOINTS.OPENING_BALANCE.IMPORT, { method: 'POST', body: JSON.stringify(data) })
 };
 
 export const uploadService = {
