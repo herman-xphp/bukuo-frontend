@@ -6,8 +6,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { Loader2, ArrowRight, Sparkles, ShieldCheck, Zap, Clock, CheckCircle2 } from 'lucide-svelte';
-	import { fade, fly } from 'svelte/transition';
+	import { Loader2, CheckCircle } from 'lucide-svelte';
 	import { page } from '$app/stores';
 
 	const isTrial = $page.url.searchParams.get('trial') === 'true';
@@ -20,13 +19,7 @@
 		password: z.string().min(8, { message: 'Password must be at least 8 characters' })
 	});
 
-	let formData = $state({
-		companyName: '',
-		name: '',
-		email: '',
-		password: ''
-	});
-
+	let formData = $state({ companyName: '', name: '', email: '', password: '' });
 	let errors = $state<Record<string, string>>({});
 	let loading = $state(false);
 	let formError = $state('');
@@ -38,7 +31,6 @@
 		formError = '';
 
 		const result = registerSchema.safeParse(formData);
-
 		if (!result.success) {
 			const fieldErrors = result.error.format();
 			errors = {
@@ -64,7 +56,6 @@
 			authState.token = res.token;
 			authState.user = res.user;
 			authState.company = res.company;
-
 			goto('/dashboard');
 		} catch (err: any) {
 			formError = err.message || 'Registration failed.';
@@ -73,230 +64,166 @@
 		}
 	}
 
-	// Benefits for the left panel
 	const benefits = [
-		{ icon: ShieldCheck, title: 'Bank-Level Security', desc: 'AES-256 encryption for all your data' },
-		{ icon: Zap, title: 'Instant Setup', desc: 'Get started in under 2 minutes' },
-		{ icon: Clock, title: '24/7 Support', desc: 'Help when you need it most' }
+		'Free 14-day trial included',
+		'No credit card required',
+		'Cancel anytime'
 	];
 </script>
 
 <svelte:head>
-	<title>{isTrial ? `Start ${selectedPlan} Trial` : 'Create Account'} | Bukuo</title>
+	<title>Create Account | Bukuo</title>
 </svelte:head>
 
 <div class="min-h-screen flex">
-	<!-- Left Panel - Brand Showcase (Hidden on Mobile) -->
-	<div class="hidden lg:flex lg:w-1/2 xl:w-3/5 relative overflow-hidden">
-		<!-- Animated Gradient Background -->
-		<div class="absolute inset-0 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600"></div>
-		
-		<!-- Animated Circles -->
-		<div class="absolute -top-20 -left-20 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
-		<div class="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-white/5 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
-		<div class="absolute top-1/2 left-1/4 w-64 h-64 bg-white/5 rounded-full blur-2xl animate-pulse" style="animation-delay: 2s;"></div>
-		
-		<!-- Content -->
-		<div class="relative z-10 flex flex-col justify-center px-12 xl:px-20 text-white">
+	<!-- Left Panel - Brand -->
+	<div class="hidden lg:flex lg:w-1/2 bg-slate-900 p-12 flex-col justify-between">
+		<div>
 			<!-- Logo -->
-			<div class="mb-12" in:fly={{ y: -20, duration: 600 }}>
-				<div class="flex items-center gap-3 mb-2">
-					<div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-						<Sparkles class="w-7 h-7 text-white" />
-					</div>
-					<span class="text-3xl font-bold tracking-tight">Bukuo</span>
+			<div class="flex items-center gap-3 mb-16">
+				<div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+					<span class="text-white font-bold text-lg">B</span>
 				</div>
-				<p class="text-white/70 text-lg">Financial Accounting Platform</p>
+				<span class="text-white text-xl font-semibold">Bukuo</span>
 			</div>
-
-			<!-- Main Headline -->
-			<div class="mb-12" in:fly={{ y: 20, duration: 600, delay: 100 }}>
-				{#if isTrial}
-					<div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 text-sm font-medium mb-4">
-						<CheckCircle2 class="w-4 h-4" />
-						14-Day Free Trial • No Credit Card Required
-					</div>
-				{/if}
-				<h1 class="text-4xl xl:text-5xl font-bold leading-tight mb-4">
-					{isTrial ? `Start Your ${selectedPlan} Trial` : 'Create Your Account'}
+			
+			<!-- Headline -->
+			<div class="max-w-md">
+				<h1 class="text-4xl font-bold text-white leading-tight mb-4">
+					Start managing your finances today
 				</h1>
-				<p class="text-white/60 text-lg max-w-md">
-					Join thousands of Indonesian businesses managing their finances with Bukuo.
+				<p class="text-slate-400 text-lg leading-relaxed mb-8">
+					Join thousands of Indonesian businesses that trust Bukuo for their accounting needs.
 				</p>
-			</div>
 
-			<!-- Benefit Cards -->
-			<div class="space-y-4" in:fly={{ y: 20, duration: 600, delay: 200 }}>
-				{#each benefits as benefit, i}
-					<div 
-						class="flex items-center gap-4 p-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 hover:bg-white/15 transition-all duration-300"
-						in:fly={{ x: -20, duration: 400, delay: 300 + i * 100 }}
-					>
-						<div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-							<benefit.icon class="w-6 h-6" />
-						</div>
-						<div>
-							<h3 class="font-semibold">{benefit.title}</h3>
-							<p class="text-white/60 text-sm">{benefit.desc}</p>
-						</div>
-					</div>
-				{/each}
+				<!-- Benefits -->
+				<ul class="space-y-3">
+					{#each benefits as benefit}
+						<li class="flex items-center gap-3 text-slate-300">
+							<CheckCircle class="h-5 w-5 text-emerald-500" />
+							<span>{benefit}</span>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</div>
+		
+		<!-- Stats -->
+		<div class="grid grid-cols-3 gap-6 border-t border-slate-800 pt-8">
+			<div>
+				<p class="text-2xl font-bold text-white">5,000+</p>
+				<p class="text-slate-500 text-sm">Active users</p>
+			</div>
+			<div>
+				<p class="text-2xl font-bold text-white">50K+</p>
+				<p class="text-slate-500 text-sm">Invoices sent</p>
+			</div>
+			<div>
+				<p class="text-2xl font-bold text-white">99.9%</p>
+				<p class="text-slate-500 text-sm">Uptime</p>
 			</div>
 		</div>
 	</div>
 
-	<!-- Right Panel - Register Form -->
-	<div class="w-full lg:w-1/2 xl:w-2/5 flex items-center justify-center p-6 sm:p-8 lg:p-12 bg-background">
-		<div class="w-full max-w-md" in:fade={{ duration: 400 }}>
+	<!-- Right Panel - Form -->
+	<div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white">
+		<div class="w-full max-w-sm">
 			<!-- Mobile Logo -->
-			<div class="lg:hidden text-center mb-8">
-				<div class="flex items-center justify-center gap-2 mb-2">
-					<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-						<Sparkles class="w-5 h-5 text-primary-foreground" />
-					</div>
-					<span class="text-2xl font-bold">Bukuo</span>
+			<div class="lg:hidden flex items-center gap-2 mb-8 justify-center">
+				<div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+					<span class="text-white font-bold">B</span>
 				</div>
-				{#if isTrial}
-					<span class="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary rounded-full px-3 py-1 mt-2">
-						<CheckCircle2 class="w-3 h-3" /> 14-Day Free Trial
-					</span>
-				{/if}
+				<span class="text-xl font-semibold text-slate-900">Bukuo</span>
 			</div>
 
-			<!-- Welcome Text -->
-			<div class="text-center lg:text-left mb-8">
-				<h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
-					{isTrial ? 'Start Your Free Trial' : 'Create Account'}
-				</h2>
-				<p class="text-muted-foreground">Enter your details to get started</p>
+			<div class="mb-8">
+				<h2 class="text-2xl font-bold text-slate-900 mb-2">Create your account</h2>
+				<p class="text-slate-600">Get started with your free trial</p>
 			</div>
 
-			<!-- Error Alert -->
 			{#if formError}
-				<div 
-					class="mb-6 p-4 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-center gap-2"
-					in:fly={{ y: -10, duration: 200 }}
-				>
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-						<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-					</svg>
+				<div class="mb-6 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
 					{formError}
 				</div>
 			{/if}
 
-			<!-- Register Form -->
 			<form onsubmit={handleRegister} class="space-y-4">
-				<div class="space-y-2">
-					<Label htmlFor="companyName" class="text-sm font-medium">Company Name</Label>
+				<div class="space-y-1.5">
+					<Label htmlFor="companyName" class="text-sm font-medium text-slate-700">Company Name</Label>
 					<Input
 						id="companyName"
 						placeholder="Acme Inc."
 						bind:value={formData.companyName}
 						disabled={loading}
-						class="h-12 px-4 text-base"
+						class="h-11"
 					/>
 					{#if errors.companyName}
-						<p class="text-destructive text-xs">{errors.companyName}</p>
+						<p class="text-rose-600 text-xs">{errors.companyName}</p>
 					{/if}
 				</div>
 
-				<div class="space-y-2">
-					<Label htmlFor="name" class="text-sm font-medium">Full Name</Label>
+				<div class="space-y-1.5">
+					<Label htmlFor="name" class="text-sm font-medium text-slate-700">Full Name</Label>
 					<Input 
 						id="name" 
 						placeholder="John Doe" 
 						bind:value={formData.name} 
 						disabled={loading}
-						class="h-12 px-4 text-base"
+						class="h-11"
 					/>
 					{#if errors.name}
-						<p class="text-destructive text-xs">{errors.name}</p>
+						<p class="text-rose-600 text-xs">{errors.name}</p>
 					{/if}
 				</div>
 
-				<div class="space-y-2">
-					<Label htmlFor="email" class="text-sm font-medium">Email Address</Label>
+				<div class="space-y-1.5">
+					<Label htmlFor="email" class="text-sm font-medium text-slate-700">Email</Label>
 					<Input
 						id="email"
 						type="email"
 						placeholder="you@company.com"
 						bind:value={formData.email}
 						disabled={loading}
-						class="h-12 px-4 text-base"
+						class="h-11"
 					/>
 					{#if errors.email}
-						<p class="text-destructive text-xs">{errors.email}</p>
+						<p class="text-rose-600 text-xs">{errors.email}</p>
 					{/if}
 				</div>
 
-				<div class="space-y-2">
-					<Label htmlFor="password" class="text-sm font-medium">Password</Label>
+				<div class="space-y-1.5">
+					<Label htmlFor="password" class="text-sm font-medium text-slate-700">Password</Label>
 					<Input 
 						id="password" 
-						type="password"
-						placeholder="••••••••" 
+						type="password" 
+						placeholder="Min. 8 characters"
 						bind:value={formData.password} 
 						disabled={loading}
-						class="h-12 px-4 text-base"
+						class="h-11"
 					/>
 					{#if errors.password}
-						<p class="text-destructive text-xs">{errors.password}</p>
+						<p class="text-rose-600 text-xs">{errors.password}</p>
 					{/if}
-					<p class="text-xs text-muted-foreground">Minimum 8 characters</p>
 				</div>
 
-				<Button 
-					class="w-full h-12 text-base font-medium group mt-2" 
-					type="submit" 
-					disabled={loading}
-				>
+				<Button class="w-full h-11 bg-indigo-600 hover:bg-indigo-700 mt-2" type="submit" disabled={loading}>
 					{#if loading}
-						<Loader2 class="mr-2 h-5 w-5 animate-spin" />
-						Creating account...
-					{:else}
-						{isTrial ? 'Start Free Trial' : 'Create Account'}
-						<ArrowRight class="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+						<Loader2 class="mr-2 h-4 w-4 animate-spin" />
 					{/if}
+					Create Account
 				</Button>
 			</form>
 
-			<!-- Divider -->
-			<div class="relative my-8">
-				<div class="absolute inset-0 flex items-center">
-					<div class="w-full border-t border-border"></div>
-				</div>
-				<div class="relative flex justify-center text-xs uppercase">
-					<span class="bg-background px-2 text-muted-foreground">Already have an account?</span>
-				</div>
-			</div>
+			<p class="mt-6 text-center text-xs text-slate-500">
+				By creating an account, you agree to our 
+				<a href="/terms" class="underline">Terms</a> and 
+				<a href="/privacy" class="underline">Privacy Policy</a>
+			</p>
 
-			<!-- Sign In Link -->
-			<Button 
-				variant="outline" 
-				class="w-full h-12 text-base" 
-				href="/login"
-			>
-				Sign in instead
-			</Button>
-
-			<!-- Footer -->
-			<p class="text-center text-xs text-muted-foreground mt-8">
-				By creating an account, you agree to our
-				<a href="/terms" class="underline hover:text-foreground">Terms of Service</a>
-				and
-				<a href="/privacy" class="underline hover:text-foreground">Privacy Policy</a>
+			<p class="mt-6 text-center text-sm text-slate-600">
+				Already have an account? 
+				<a href="/login" class="text-indigo-600 font-medium hover:underline">Sign in</a>
 			</p>
 		</div>
 	</div>
 </div>
-
-<style>
-	@keyframes pulse {
-		0%, 100% { opacity: 0.4; transform: scale(1); }
-		50% { opacity: 0.6; transform: scale(1.05); }
-	}
-	
-	.animate-pulse {
-		animation: pulse 4s ease-in-out infinite;
-	}
-</style>
